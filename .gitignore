@@ -1,0 +1,29 @@
+# Data stays out of git. What goes in instead is data/README.md, which
+# should describe where the data came from and how to get it, 
+# and a script that fetches it.
+data/*
+!data/README.md
+
+# Block things your code produces. It can be made again (reproducibility!).
+results/*
+!results/.gitkeep
+*.pkl
+*.joblib
+
+# Ignore Python noise
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Don't include stuff from editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+
+# Block your PRIVATE key, in case it ever lands here by accident.
+# The .pub half is committed on purpose. See next step.
+id_rsa
+id_ed25519
+*.pem
+!keys/*.pub
