@@ -4,6 +4,3 @@ I’m learning how to use GitLab Issues. I am adding one more sentence
 
 ## Fun Fact
 Hello world!
-
-## Buddy
-New line to test: Buddy “feature branch”
