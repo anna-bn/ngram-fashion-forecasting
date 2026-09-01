@@ -16,11 +16,7 @@
 - **Where to look** the README2.md file.
 
 ## 🤖 3. Use of GenAI
-- **What I Asked It To Do**:
-Opening Repo In VS Code
-=======================
-
-You:
+- **What I Asked It To Do**:You:
 what does this mean:Open your repo in VS Code.
 
 
