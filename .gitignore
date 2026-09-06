@@ -26,4 +26,4 @@ __pycache__/
 id_rsa
 id_ed25519
 *.pem
-!keys/*.pub
+!keys/*.pubdata/
