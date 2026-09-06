@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "week": 2,
+  "repo": "/Users/annasmac/Desktop/academic/Master Tilburg Uni/Main phase/Semester 2/u276920",
+  "generated": "2026-09-06T21:55:13+00:00",
+  "commit": "28d1cbdd2fb0a53cc67140ce6520707467e0329e",
+  "summary": {
+    "passed": 12,
+    "failed": 2,
+    "skipped": 18,
+    "gate_failed": 1
+  },
+  "results": [
+    {
+      "id": "readme",
+      "title": "README with run instructions",
+      "status": "fail",
+      "detail": "no usable 'how to run' section",
+      "fix": "Add a 'How to run' section to your README with the exact commands someone else would type from a fresh clone.",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "gitignore",
+      "title": ".gitignore present",
+      "status": "pass",
+      "detail": "includes a data/ rule",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "reports_present",
+      "title": "Weekly reports written",
+      "status": "pass",
+      "detail": "2 of 6 written",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "reports_sections",
+      "title": "Report sections filled in",
+      "status": "pass",
+      "detail": "2 report(s) complete",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "artifact_links",
+      "title": "Reports link to artefacts",
+      "status": "pass",
+      "detail": "linked in 2 report(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "check_reports",
+      "title": "Check reports committed",
+      "status": "fail",
+      "detail": "0 of 1 committed",
+      "fix": "Run the checker each week and commit what it writes into reports/checks/. They are dated, and they are how we see that your work happened over seven weeks rather than in one.",
+      "gate": false,
+      "evidence": [
+        "reports/checks/week01.json"
+      ]
+    },
+    {
+      "id": "reports_genai",
+      "title": "GenAI documented (or opt-out essay)",
+      "status": "pass",
+      "detail": "documented in every report",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "genai_reproducibility",
+      "title": "GenAI\u2013reproducibility connection",
+      "status": "pass",
+      "detail": "answered in 1 report(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "genai_tradeoff",
+      "title": "GenAI trade-off considered",
+      "status": "skip",
+      "detail": "not active until week 3",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "genai_responsible",
+      "title": "Responsible use articulated",
+      "status": "skip",
+      "detail": "not active until week 4",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "no_raw_data",
+      "title": "No raw data committed",
+      "status": "pass",
+      "detail": "36 tracked files, none look like data",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "ssh_key",
+      "title": "SSH public key submitted",
+      "status": "pass",
+      "detail": "u276920.pub: ssh-ed25519",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "makefile",
+      "title": "Makefile present",
+      "status": "pass",
+      "detail": "",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "make_targets",
+      "title": "Makefile has usable targets",
+      "status": "pass",
+      "detail": "all, clean, help, prep",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "scripts_dir",
+      "title": "scripts/ directory",
+      "status": "pass",
+      "detail": "1 script(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "lint",
+      "title": "Code style (ruff)",
+      "status": "pass",
+      "detail": "",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "tests_dir",
+      "title": "tests/ with at least one test file",
+      "status": "skip",
+      "detail": "not active until week 3",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "tests_pass",
+      "title": "Tests pass",
+      "status": "skip",
+      "detail": "not active until week 3",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "tests_nontrivial",
+      "title": "Tests assert something real",
+      "status": "skip",
+      "detail": "not active until week 3",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "env_file",
+      "title": "Environment captured",
+      "status": "skip",
+      "detail": "not active until week 4",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "dockerfile",
+      "title": "Dockerfile present",
+      "status": "skip",
+      "detail": "not active until week 4",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "docker_build",
+      "title": "Docker image builds",
+      "status": "skip",
+      "detail": "not active until week 4",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "data_provenance",
+      "title": "Data provenance documented",
+      "status": "skip",
+      "detail": "not active until week 5",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "seed",
+      "title": "Randomness is seeded",
+      "status": "skip",
+      "detail": "not active until week 5",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "make_all",
+      "title": "`make all` runs end to end",
+      "status": "skip",
+      "detail": "not active until week 5",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "deployment",
+      "title": "Deployment artefact",
+      "status": "skip",
+      "detail": "not active until week 6",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "genai_philosophy",
+      "title": "GenAI philosophy draft",
+      "status": "skip",
+      "detail": "not active until week 4",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "final_tag",
+      "title": "v1.0-final tag",
+      "status": "skip",
+      "detail": "not active until week 7",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "final_synthesis",
+      "title": "AI Literacy Synthesis",
+      "status": "skip",
+      "detail": "not active until week 7",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "final_portfolio",
+      "title": "README is the final portfolio",
+      "status": "skip",
+      "detail": "not active until week 7",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "citation",
+      "title": "Citation metadata",
+      "status": "skip",
+      "detail": "not active until week 7",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "example_deps",
+      "title": "Example dependencies removed",
+      "status": "skip",
+      "detail": "not active until week 7",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    }
+  ]
+}
