@@ -4,8 +4,8 @@
 
 from typing import List
 
-from src.normalize import normalize
-from src.tokenize import tokenize
+from normalize import normalize
+from tokenize import tokenize
 
 
 class TextNormalizer:
