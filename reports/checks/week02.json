@@ -3,11 +3,11 @@
   "mode": "course",
   "week": 2,
   "repo": "/Users/annasmac/Desktop/academic/Master Tilburg Uni/Main phase/Semester 2/u276920",
-  "generated": "2026-09-06T21:55:13+00:00",
-  "commit": "28d1cbdd2fb0a53cc67140ce6520707467e0329e",
+  "generated": "2026-09-06T21:56:37+00:00",
+  "commit": "f60d69b4a2496fcb895ff5dfdf852729715f6262",
   "summary": {
-    "passed": 12,
-    "failed": 2,
+    "passed": 13,
+    "failed": 1,
     "skipped": 18,
     "gate_failed": 1
   },
@@ -60,13 +60,11 @@
     {
       "id": "check_reports",
       "title": "Check reports committed",
-      "status": "fail",
-      "detail": "0 of 1 committed",
-      "fix": "Run the checker each week and commit what it writes into reports/checks/. They are dated, and they are how we see that your work happened over seven weeks rather than in one.",
+      "status": "pass",
+      "detail": "1 of 1 committed",
+      "fix": "",
       "gate": false,
-      "evidence": [
-        "reports/checks/week01.json"
-      ]
+      "evidence": []
     },
     {
       "id": "reports_genai",
@@ -108,7 +106,7 @@
       "id": "no_raw_data",
       "title": "No raw data committed",
       "status": "pass",
-      "detail": "36 tracked files, none look like data",
+      "detail": "39 tracked files, none look like data",
       "fix": "",
       "gate": true,
       "evidence": []
