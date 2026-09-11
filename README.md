@@ -10,4 +10,6 @@ New line to test: Buddy “feature branch”
 
 
 ## How to run
-I am not sure either yet. 
+pip install -e .
+export GROQ_API_KEY="your-key-here"
+python scripts/generate_keywords.py
