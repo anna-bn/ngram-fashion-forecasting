@@ -8,6 +8,7 @@ Produces one row per (keyword, year) with:
   Block E  cyclicality (the ~20-year fashion cycle)
   Block F  lifecycle and support
   Block G  corpus normalization
+  Block H  within-keyword normalization
   target   5-year log ratio (plus pct variants for interpretation only)
 
 Two conventions that matter downstream:
@@ -152,16 +153,41 @@ def engineer_keyword_features(group: pd.DataFrame) -> pd.DataFrame:
     zero_groups = (~(~nonzero)).cumsum()
     df["zero_run_length"] = (~nonzero).groupby(zero_groups).cumsum()
 
+    # --- Block H: within-keyword normalization ----------------------------
+    # Pooled across keywords, trailing signal shape barely correlates with the
+    # target (r ~ -0.02); computed *within* keyword it is an order of magnitude
+    # stronger (r ~ -0.18), because each term sits at its own baseline level
+    # and pooling cancels the relationship. These features express the signal
+    # relative to the keyword's own history, so a model does not have to spend
+    # capacity inferring a separate intercept per keyword.
+    #
+    # Expanding (not full-series) statistics: the value at t uses only data up
+    # to t, so nothing leaks backwards from the future.
+    expanding_mean = sig.expanding().mean()
+    expanding_std = sig.expanding().std()
+    df["sig_z_expanding"] = (sig - expanding_mean) / (expanding_std + eps)
+    df["sig_vs_expanding_mean"] = sig - expanding_mean
+    # Same idea at window scale: where does the current value sit within the
+    # trailing window, in that window's own units?
+    for w in [10, 20]:
+        df[f"sig_z_{w}"] = (sig - df[f"roll_mean_{w}"]) / (df[f"roll_std_{w}"] + eps)
+
     # --- Target -----------------------------------------------------------
     # Log ratio is the training target: it is symmetric and finite where a
     # raw percentage change off a near-zero base is not.
+    #
+    # Where a keyword's frequency falls to exactly zero within the horizon the
+    # ratio is undefined, so the target is left missing rather than filled with
+    # a placeholder. Adding an epsilon would assign those rows a large negative
+    # value whose magnitude is set by the epsilon rather than by the data.
     future = df["frequency"].shift(-horizon)
-    df[f"target_log_{horizon}"] = np.log(
-        (future + config.TARGET_EPS) / (df["frequency"] + config.TARGET_EPS)
-    )
+    ratio = future / df["frequency"]
+    df[f"target_log_{horizon}"] = np.log(ratio.where(ratio > 0))
     # Kept for interpretation and reporting only — do not train on this.
-    df[f"target_pct_{horizon}"] = (future - df["frequency"]) / (
-        df["frequency"] + config.TARGET_EPS
+    df[f"target_pct_{horizon}"] = np.where(
+        df["frequency"] > 0,
+        (future - df["frequency"]) / df["frequency"],
+        np.nan,
     )
 
     return df
@@ -268,6 +294,13 @@ def filter_modelling_rows(
     return df
 
 
+# NOTE: corpus-relative targets are deliberately NOT built here. Subtracting a
+# per-year cross-sectional mean over the full panel leaks test-period
+# information into training targets, because the mean for year t is computed
+# from every keyword's t -> t+HORIZON change. See fashion_trends.drift for the
+# fold-aware, leakage-free replacement.
+
+
 def run() -> None:
     """Orchestrate stage 3."""
     os.makedirs(config.DATA_DIR, exist_ok=True)
@@ -298,3 +331,8 @@ def run() -> None:
     target_col = f"target_log_{config.FORECAST_HORIZON}"
     print(f"\n{target_col} distribution:")
     print(df_model[target_col].describe().round(4))
+    print(
+        "\nCorpus drift is NOT removed here: doing so requires the per-year "
+        "cross-sectional mean, which embeds future information. Use "
+        "fashion_trends.drift.DriftCorrector inside each walk-forward fold."
+    )

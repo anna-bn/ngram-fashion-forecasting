@@ -9,6 +9,13 @@ scrape:
 features:
 	PYTHONPATH=src python scripts/build_features.py
 
+test:
+	pytest -v
+
+clean-cache:
+	find . -type d -name "__pycache__" -exec rm -rf {} +
+	find . -type d -name ".pytest_cache" -exec rm -rf {} +
+	
 help:
 	@echo "make scrape   - Scrape Google Books Ngram frequencies"
 	@echo "make features - Build the feature table"

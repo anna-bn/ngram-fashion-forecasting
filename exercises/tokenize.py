@@ -2,7 +2,7 @@
 
 from typing import List
 
-from normalize import normalize
+from exercises.normalize import normalize
 
 
 def tokenize(text: str, lowercase: bool = True) -> List[str]:
