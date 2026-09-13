@@ -3,13 +3,13 @@
   "mode": "course",
   "week": 3,
   "repo": "/Users/annasmac/Desktop/academic/Master Tilburg Uni/Main phase/Semester 2/u276920",
-  "generated": "2026-09-12T13:52:04+00:00",
-  "commit": "8f7f2cf896719440eee1cdcae1b32ffaf2110329",
+  "generated": "2026-09-13T16:17:06+00:00",
+  "commit": "26a5668dcaa53319532372a4eb9153dbe3f100ff",
   "summary": {
-    "passed": 10,
-    "failed": 8,
+    "passed": 16,
+    "failed": 2,
     "skipped": 14,
-    "gate_failed": 4
+    "gate_failed": 1
   },
   "results": [
     {
@@ -33,37 +33,29 @@
     {
       "id": "reports_present",
       "title": "Weekly reports written",
-      "status": "fail",
-      "detail": "1 still untouched",
-      "fix": "These are still the template we gave you. Replace the prompts with what you actually did; the file simply existing is not the point.",
+      "status": "pass",
+      "detail": "3 of 6 written",
+      "fix": "",
       "gate": true,
-      "evidence": [
-        "reports/week03.md"
-      ]
+      "evidence": []
     },
     {
       "id": "reports_sections",
       "title": "Report sections filled in",
-      "status": "fail",
-      "detail": "3 issue(s)",
-      "fix": "Each report needs What I Built, My Exploration and Reflection, written in your own words. Delete the template prompts as you answer them.",
+      "status": "pass",
+      "detail": "3 report(s) complete",
+      "fix": "",
       "gate": true,
-      "evidence": [
-        "reports/week03.md: 'what i built' still has template text ('short description of your implementation this week')",
-        "reports/week03.md: 'my exploration' has 0 words, expected 20+",
-        "reports/week03.md: 'reflection' has 0 words, expected 30+"
-      ]
+      "evidence": []
     },
     {
       "id": "artifact_links",
       "title": "Reports link to artefacts",
-      "status": "fail",
-      "detail": "1 of 3 report(s)",
-      "fix": "Under 'Artifact Location', point at what you built; a path like `src/train.py`, a commit hash, or a link to the file in GitLab. 'I wrote a script' is not something anyone can click on, and linking gives points under Reflection.",
+      "status": "pass",
+      "detail": "linked in 3 report(s)",
+      "fix": "",
       "gate": false,
-      "evidence": [
-        "reports/week03.md: nothing that looks like a link or a path"
-      ]
+      "evidence": []
     },
     {
       "id": "check_reports",
@@ -77,35 +69,29 @@
     {
       "id": "reports_genai",
       "title": "GenAI documented (or opt-out essay)",
-      "status": "fail",
-      "detail": "1 issue(s)",
-      "fix": "Document what you asked GenAI for, what you changed and verified, and what it got wrong. Alternatively, state clearly that you used none this week. Opted out for the whole course? Write reports/genai_essay.md instead.",
+      "status": "pass",
+      "detail": "documented in every report",
+      "fix": "",
       "gate": true,
-      "evidence": [
-        "reports/week03.md: GenAI section still has template text"
-      ]
+      "evidence": []
     },
     {
       "id": "genai_reproducibility",
       "title": "GenAI\u2013reproducibility connection",
-      "status": "fail",
-      "detail": "1 of 2 report(s)",
-      "fix": "Under 'AI\u2013Reproducibility Connection', say how your use (or non-use) affected whether someone else could re-run and trust this week's work.",
+      "status": "pass",
+      "detail": "answered in 2 report(s)",
+      "fix": "",
       "gate": false,
-      "evidence": [
-        "reports/week03.md: 'reproducibility connection' has 0 words, expected 15+"
-      ]
+      "evidence": []
     },
     {
       "id": "genai_tradeoff",
       "title": "GenAI trade-off considered",
-      "status": "fail",
-      "detail": "1 of 1 report(s)",
-      "fix": "Under 'This Week's Trade-off', say whether a tool saved you time at the cost of understanding, and what you did about it. If you used none this week, say what you gained by doing it yourself.",
+      "status": "pass",
+      "detail": "answered in 1 report(s)",
+      "fix": "",
       "gate": false,
-      "evidence": [
-        "reports/week03.md: 'trade-off' has 0 words, expected 15+"
-      ]
+      "evidence": []
     },
     {
       "id": "genai_responsible",
@@ -120,7 +106,7 @@
       "id": "no_raw_data",
       "title": "No raw data committed",
       "status": "pass",
-      "detail": "50 tracked files, none look like data",
+      "detail": "57 tracked files, none look like data",
       "fix": "",
       "gate": true,
       "evidence": []
@@ -171,7 +157,7 @@
       "evidence": [
         "help: Add trailing newline",
         "Found 38 errors.",
-        "[*] 9 fixable with the `--fix` option."
+        "[*] 8 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option)."
       ]
     },
     {
@@ -187,7 +173,7 @@
       "id": "tests_pass",
       "title": "Tests pass",
       "status": "pass",
-      "detail": "13 passed in 0.06s",
+      "detail": "13 passed in 0.24s",
       "fix": "",
       "gate": true,
       "evidence": []

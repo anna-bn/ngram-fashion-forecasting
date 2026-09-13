@@ -23,7 +23,6 @@ Expect worse headline numbers than the leaky version. That is the correct
 outcome: the leaky figures were partly scoring knowledge of the future.
 """
 
-import numpy as np
 import pandas as pd
 
 

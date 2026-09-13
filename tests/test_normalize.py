@@ -1,6 +1,7 @@
 # tests/test_normalize.py
 from exercises.normalize import normalize
 
+
 def test_normalize_basic():
     assert normalize("  Hello   WORLD ") == "hello world"
 
