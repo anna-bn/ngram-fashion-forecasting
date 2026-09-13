@@ -1,8 +1,5 @@
-"""Keyword generation logic: LLM prompting, CSV parsing, and annotation sampling.
-
-Pure functions plus one `run()` orchestrator. No argument parsing or top-level
-side effects on import, so this module can be driven by a CLI script, a
-notebook, a future pipeline runner, or a unit test.
+"""Keyword generation: prompts an LLM per decade, parses the CSV it returns,
+and draws a stratified sample for human annotation.
 """
 
 import io
@@ -75,35 +72,21 @@ Rules:
 
     raw_output = completion.choices[0].message.content.strip()
 
-    # 1. Filter out markdown fences and empty lines
-    lines = [
-        line.strip()
-        for line in raw_output.splitlines()
-        if line.strip() and not line.strip().startswith("```")
-    ]
+    # Clean CSV
+    lines = [line.strip() for line in raw_output.splitlines()]
+    lines = [line for line in lines if line and not line.startswith("```")]
 
-    # 2. Drop any conversational preamble before the CSV table
     csv_start_idx = 0
     for idx, line in enumerate(lines):
-        line_lower = line.lower()
-        if "keyword" in line_lower or re.match(r"^1\s*[,;]", line):
+        if "keyword" in line.lower() or re.match(r"^1\s*[,;]", line):
             csv_start_idx = idx
             break
 
     cleaned_csv = "\n".join(lines[csv_start_idx:])
 
-    # 3. Read CSV into DataFrame
+    # Read CSV into DataFrame
     df = pd.read_csv(io.StringIO(cleaned_csv))
-    df.columns = [str(c).strip().lower() for c in df.columns]
-
-    # 4. Fallback handling if the model omitted headers entirely
-    if "keyword" not in df.columns:
-        if len(df.columns) == 3:
-            df.columns = ["id", "category", "keyword"]
-        elif len(df.columns) == 2:
-            df.columns = ["id", "keyword"]
-        else:
-            raise KeyError(f"Unexpected columns received: {df.columns.tolist()}")
+    df.columns = [str(c).lower() for c in df.columns]
 
     return df[["id", "keyword"]]
 
@@ -157,14 +140,14 @@ def build_annotation_sample(
 
 
 def run() -> None:
-    """Orchestrate the full stage: generate (or load) raw keywords, then build
-    the annotation sample — skipping either step if its output already exists,
-    so re-running never clobbers completed human annotations.
+    """Generate keywords and build the annotation sample. 
+    
+    Skips either step if its output file already exists.
     """
     os.makedirs(config.DATA_DIR, exist_ok=True)
 
     if os.path.exists(config.RAW_KEYWORDS_PATH):
-        print(f"Found existing raw keywords file at '{config.RAW_KEYWORDS_PATH}' — skipping generation.")
+        print(f"Skipping generation: Found existing raw keywords file at '{config.RAW_KEYWORDS_PATH}'.")
         raw_df = pd.read_csv(config.RAW_KEYWORDS_PATH)
     else:
         client = get_groq_client()
@@ -174,9 +157,7 @@ def run() -> None:
 
     if os.path.exists(config.ANNOTATION_SHEET_PATH):
         print(
-            f"Annotation sheet already exists at '{config.ANNOTATION_SHEET_PATH}' — "
-            "not touching it, to protect any existing annotations."
-        )
+            f"Annotation sheet already exists at '{config.ANNOTATION_SHEET_PATH}'.")
     else:
         validation_sheet = build_annotation_sample(raw_df)
         validation_sheet.to_csv(config.ANNOTATION_SHEET_PATH, index=False)
