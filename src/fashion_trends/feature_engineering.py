@@ -1,28 +1,8 @@
-"""Stage 3: build the modelling table from raw ngram frequencies.
+"""Feature engineering: builds the complete database from raw ngram frequencies.
 
-Produces one row per (keyword, year) with:
-  Block A  level and autoregressive lags
-  Block B  momentum (slopes, deltas, acceleration)
-  Block C  volatility
-  Block D  position within the keyword's own history
-  Block E  cyclicality (the ~20-year fashion cycle)
-  Block F  lifecycle and support
-  Block G  corpus normalization
-  Block H  within-keyword normalization
-  target   5-year log ratio (plus pct variants for interpretation only)
-
-Two conventions that matter downstream:
-
-1. All features are computed on log1p(frequency), not raw frequency. Ngram
-   frequencies span many orders of magnitude; on the raw scale a handful of
-   common terms dominate every rolling statistic, and ratios off a near-zero
-   base explode.
-
-2. NaN means "not computable" (insufficient history), never "zero". XGBoost
-   learns a default split direction for NaN natively, so these are left in
-   place rather than filled. Ridge cannot take NaN, so the runner also emits
-   an `insufficient_history` flag and you should impute inside a fitted
-   Pipeline (train-fold only) rather than globally here.
+Produces one row per (keyword, year), with lag, rolling, slope, position,
+cyclicality, lifecycle features and the five-year log-ratio target.
+Feature groups are declared in features.py.
 """
 
 import os
@@ -33,16 +13,10 @@ import pandas as pd
 from . import config
 
 
-# -------------------------------------------------------------------------
 # Fast rolling OLS slope
-# -------------------------------------------------------------------------
-def get_rolling_slope(series: pd.Series, window: int) -> pd.Series:
-    """Slope of an OLS line fitted to each trailing window.
 
-    The x positions within a window are always 0..window-1, so the centered
-    x deviations and the denominator are constant and hoisted out of the
-    loop. Because sum(x - x_bar) == 0, the y term of the covariance numerator
-    cancels, so y need not be centered either.
+def get_rolling_slope(series: pd.Series, window: int) -> pd.Series:
+    """Slope of an OLS line fitted to each rolling window.
     """
     x = np.arange(window)
     x_dev = x - x.mean()
@@ -55,9 +29,8 @@ def get_rolling_slope(series: pd.Series, window: int) -> pd.Series:
 def _years_since_running_extreme(series: pd.Series, kind: str) -> pd.Series:
     """Years since the keyword's running max (or min) was last set.
 
-    Uses an expanding argmax/argmin so the value at time t depends only on
-    data up to t. A local-maximum detector would need future points to
-    confirm a peak, which would leak.
+    A local-maximum detector is not used here: confirming a peak requires
+    future points, which would leak.
     """
     values = series.to_numpy()
     out = np.full(len(values), np.nan)
@@ -74,39 +47,36 @@ def _years_since_running_extreme(series: pd.Series, kind: str) -> pd.Series:
     return pd.Series(out, index=series.index)
 
 
-# -------------------------------------------------------------------------
 # Per-keyword feature engineering
-# -------------------------------------------------------------------------
+
 def engineer_keyword_features(group: pd.DataFrame) -> pd.DataFrame:
-    """Build all feature blocks for a single keyword's timeseries."""
+    """Builds all features for a single keyword's timeseries."""
     df = group.sort_values("year").copy().reset_index(drop=True)
     eps = config.EPS
     horizon = config.FORECAST_HORIZON
     cycle = config.CYCLE_LENGTH
 
-    # Base signal: log1p tames the order-of-magnitude spread.
+    # Base signal
     df["sig_t"] = np.log1p(df["frequency"])
     sig = df["sig_t"]
 
     df["rel_year"] = df["year"] - config.NGRAM_YEAR_START
 
-    # --- Block A: autoregressive lags ------------------------------------
+    # Autoregressive lags
     for lag in config.FEATURE_LAGS:
         df[f"sig_lag_{lag}"] = sig.shift(lag)
 
-    # --- Block B: momentum ------------------------------------------------
+    # Momentum
     for w in config.FEATURE_WINDOWS:
         df[f"slope_{w}yr"] = get_rolling_slope(sig, window=w)
-    # Change in short-term slope over one full window length.
+    # Second-order momentum: the rate of change of the five-year slope
     df["slope_accel_5"] = df["slope_5yr"] - df["slope_5yr"].shift(5)
-    df["delta_1"] = sig - sig.shift(1)
-    df["delta_5"] = sig - sig.shift(5)
 
-    # --- Block C: volatility ----------------------------------------------
+    # Volatility
     for w in config.FEATURE_WINDOWS:
         df[f"roll_mean_{w}"] = sig.rolling(w).mean()
         df[f"roll_std_{w}"] = sig.rolling(w).std()
-    # Scale-free volatility: a noisy rare term and a noisy common term compare.
+    # Scale-free volatility: a noisy rare term and a noisy common term compare
     df["cv_10"] = df["roll_std_10"] / (df["roll_mean_10"].abs() + eps)
 
     # --- Block D: position within own history -----------------------------

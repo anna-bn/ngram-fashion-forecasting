@@ -51,8 +51,6 @@ GROUPS: dict[str, list[str]] = {
         "slope_15yr",
         "slope_20yr",
         "slope_accel_5",
-        "delta_1",
-        "delta_5",
     ],
     "volatility": [
         "roll_std_5",
@@ -116,8 +114,6 @@ LOOKBACK: dict[str, float] = {
     "sig_lag_5": 5,
     "sig_lag_10": 10,
     "sig_lag_20": 20,
-    "delta_1": 1,
-    "delta_5": 5,
     # rolling windows
     "roll_mean_5": 5,
     "roll_std_5": 5,
