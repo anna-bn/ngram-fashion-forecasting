@@ -1,5 +1,5 @@
 # tests/test_normalize.py
-from exercises.normalize import normalize
+from rmd.normalize import normalize
 
 
 def test_normalize_basic():

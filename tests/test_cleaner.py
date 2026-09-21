@@ -1,7 +1,7 @@
 # tests/test_cleaner.py
 import pytest
 
-from exercises.cleaner import TextNormalizer
+from rmd.cleaner import TextNormalizer
 
 
 @pytest.mark.parametrize("text,expected", [

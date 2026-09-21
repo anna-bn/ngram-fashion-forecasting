@@ -1,7 +1,7 @@
 # tests/test_tokenize.py
 import pytest
 
-from exercises.tokenize import tokenize
+from rmd.tokenize import tokenize
 
 
 def test_tokenize_basic():

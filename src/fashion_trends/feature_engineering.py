@@ -221,7 +221,6 @@ def filter_modelling_rows(
     df: pd.DataFrame,
     noise_floor: float = config.NOISE_FLOOR,
     horizon: int = config.FORECAST_HORIZON,
-    model_start_year: int = config.MODEL_START_YEAR,
     min_rows_per_keyword: int = config.MIN_ROWS_PER_KEYWORD,
 ) -> pd.DataFrame:
     """Restrict to rows that can actually support supervised learning.
@@ -229,14 +228,10 @@ def filter_modelling_rows(
     Deliberately NOT a blanket dropna(): that would discard every row with any
     unavailable long window and defeat the point of keeping NaNs for XGBoost.
 
-    Four requirements, applied in order:
+    Three requirements, applied in order:
       1. a defined target
       2. a base frequency above the detection noise floor
-      3. an observation year inside the modelling window
-      4. enough labelled rows from the keyword to be worth fitting
-
-    Note that step 3 restricts which rows become *labelled examples*, not which
-    years inform the features: a 1950 row's 20-year lag still reads 1930.
+      3. enough labelled rows from the keyword to be worth fitting
     """
     target_col = f"target_log_{horizon}"
     n_start = len(df)
@@ -247,9 +242,6 @@ def filter_modelling_rows(
     df = df[df["frequency"] > noise_floor].copy()
     n_after_floor = len(df)
 
-    df = df[df["year"] >= model_start_year].copy()
-    n_after_year = len(df)
-
     support = df.groupby("keyword")["keyword"].transform("size")
     df = df[support >= min_rows_per_keyword].copy().reset_index(drop=True)
     n_after_support = len(df)
@@ -257,8 +249,7 @@ def filter_modelling_rows(
     print(f"Rows before filtering:            {n_start}")
     print(f"  dropped, undefined target:      {n_start - n_after_target}")
     print(f"  dropped, below noise floor:     {n_after_target - n_after_floor}")
-    print(f"  dropped, before {model_start_year}:         {n_after_floor - n_after_year}")
-    print(f"  dropped, sparse keywords:       {n_after_year - n_after_support}")
+    print(f"  dropped, sparse keywords:       {n_after_floor - n_after_support}")
     print(f"Rows in modelling table:          {n_after_support}")
     print(f"Keywords in modelling table:      {df['keyword'].nunique()}")
     return df

@@ -57,8 +57,6 @@ CYCLE_LENGTH = 20
 CYCLE_AUTOCORR_WINDOW = 40
 # Rows below this are dropped because they are numerically unstable. See methods.
 NOISE_FLOOR = 1e-10
-# Earliest year a row can be used for training. Earlier years still feed features.
-MODEL_START_YEAR = 1900
 # Minimum labelled rows a keyword must contribute to enter the sample.
 MIN_ROWS_PER_KEYWORD = 40
 
