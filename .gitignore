@@ -29,3 +29,7 @@ id_ed25519
 !keys/*.pubdata/
 .venv/
 keys/
+
+.RData
+.Rhistory
+.Rproj.user/
