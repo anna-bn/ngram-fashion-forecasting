@@ -3,8 +3,8 @@
   "mode": "course",
   "week": 6,
   "repo": "/Users/annasmac/Desktop/academic/Master Tilburg Uni/Main phase/Semester 2/u276920",
-  "generated": "2026-10-02T12:05:19+00:00",
-  "commit": "fd273e98657061c83270e88ed6c13b6b42fbb644",
+  "generated": "2026-10-02T12:06:50+00:00",
+  "commit": "21161a35deced974b91200f965036bdf437b394e",
   "summary": {
     "passed": 17,
     "failed": 8,
@@ -123,7 +123,7 @@
       "id": "no_raw_data",
       "title": "No raw data committed",
       "status": "pass",
-      "detail": "73 tracked files, none look like data",
+      "detail": "79 tracked files, none look like data",
       "fix": "",
       "gate": true,
       "evidence": []
@@ -172,9 +172,9 @@
       "fix": "Run 'ruff check --fix .' and commit the result.",
       "gate": false,
       "evidence": [
+        "64 | \u2026",
         "   |",
-        "Found 15 errors.",
-        "No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+        "Found 9 errors."
       ]
     },
     {
@@ -190,7 +190,7 @@
       "id": "tests_pass",
       "title": "Tests pass",
       "status": "pass",
-      "detail": "13 passed in 0.05s",
+      "detail": "13 passed in 0.02s",
       "fix": "",
       "gate": true,
       "evidence": []
