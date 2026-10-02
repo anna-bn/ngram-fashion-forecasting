@@ -3,11 +3,11 @@
   "mode": "course",
   "week": 6,
   "repo": "/Users/annasmac/Desktop/academic/Master Tilburg Uni/Main phase/Semester 2/u276920",
-  "generated": "2026-10-02T09:31:16+00:00",
-  "commit": "c445abaab7c7bde82d2750d784a9ca1bcce24b96",
+  "generated": "2026-10-02T12:05:19+00:00",
+  "commit": "fd273e98657061c83270e88ed6c13b6b42fbb644",
   "summary": {
-    "passed": 16,
-    "failed": 9,
+    "passed": 17,
+    "failed": 8,
     "skipped": 7,
     "gate_failed": 3
   },
@@ -34,11 +34,10 @@
       "id": "reports_present",
       "title": "Weekly reports written",
       "status": "fail",
-      "detail": "2 still untouched",
+      "detail": "1 still untouched",
       "fix": "These are still the template we gave you. Replace the prompts with what you actually did; the file simply existing is not the point.",
       "gate": true,
       "evidence": [
-        "reports/week05.md",
         "reports/week06.md"
       ]
     },
@@ -46,14 +45,11 @@
       "id": "reports_sections",
       "title": "Report sections filled in",
       "status": "fail",
-      "detail": "7 issue(s)",
+      "detail": "4 issue(s)",
       "fix": "Each report needs What I Built, My Exploration and Reflection, written in your own words. Delete the template prompts as you answer them.",
       "gate": true,
       "evidence": [
         "reports/week04.md: 'my exploration' has 17 words, expected 20+",
-        "reports/week05.md: 'what i built' still has template text ('short description of your implementation this week')",
-        "reports/week05.md: 'my exploration' has 0 words, expected 20+",
-        "reports/week05.md: 'reflection' has 0 words, expected 30+",
         "reports/week06.md: 'what i built' still has template text ('short description of your implementation this week')",
         "reports/week06.md: 'my exploration' has 0 words, expected 20+",
         "reports/week06.md: 'reflection' has 0 words, expected 30+"
@@ -63,11 +59,10 @@
       "id": "artifact_links",
       "title": "Reports link to artefacts",
       "status": "fail",
-      "detail": "2 of 6 report(s)",
+      "detail": "1 of 6 report(s)",
       "fix": "Under 'Artifact Location', point at what you built; a path like `src/train.py`, a commit hash, or a link to the file in GitLab. 'I wrote a script' is not something anyone can click on, and linking gives points under Reflection.",
       "gate": false,
       "evidence": [
-        "reports/week05.md: nothing that looks like a link or a path",
         "reports/week06.md: nothing that looks like a link or a path"
       ]
     },
@@ -84,11 +79,10 @@
       "id": "reports_genai",
       "title": "GenAI documented (or opt-out essay)",
       "status": "fail",
-      "detail": "2 issue(s)",
+      "detail": "1 issue(s)",
       "fix": "Document what you asked GenAI for, what you changed and verified, and what it got wrong. Alternatively, state clearly that you used none this week. Opted out for the whole course? Write reports/genai_essay.md instead.",
       "gate": true,
       "evidence": [
-        "reports/week05.md: GenAI section still has template text",
         "reports/week06.md: GenAI section still has template text"
       ]
     },
@@ -96,11 +90,10 @@
       "id": "genai_reproducibility",
       "title": "GenAI\u2013reproducibility connection",
       "status": "fail",
-      "detail": "2 of 5 report(s)",
+      "detail": "1 of 5 report(s)",
       "fix": "Under 'AI\u2013Reproducibility Connection', say how your use (or non-use) affected whether someone else could re-run and trust this week's work.",
       "gate": false,
       "evidence": [
-        "reports/week05.md: 'reproducibility connection' has 0 words, expected 15+",
         "reports/week06.md: 'reproducibility connection' has 0 words, expected 15+"
       ]
     },
@@ -108,11 +101,10 @@
       "id": "genai_tradeoff",
       "title": "GenAI trade-off considered",
       "status": "fail",
-      "detail": "2 of 4 report(s)",
+      "detail": "1 of 4 report(s)",
       "fix": "Under 'This Week's Trade-off', say whether a tool saved you time at the cost of understanding, and what you did about it. If you used none this week, say what you gained by doing it yourself.",
       "gate": false,
       "evidence": [
-        "reports/week05.md: 'trade-off' has 0 words, expected 15+",
         "reports/week06.md: 'trade-off' has 0 words, expected 15+"
       ]
     },
@@ -120,11 +112,10 @@
       "id": "genai_responsible",
       "title": "Responsible use articulated",
       "status": "fail",
-      "detail": "2 of 3 report(s)",
+      "detail": "1 of 3 report(s)",
       "fix": "Under 'Responsible Use', say what you did to be sure you understood the output rather than just used it, and what principle told you that was enough. Used none this week? Say what you relied on instead.",
       "gate": false,
       "evidence": [
-        "reports/week05.md: 'responsible use' has 0 words, expected 15+",
         "reports/week06.md: 'responsible use' has 0 words, expected 15+"
       ]
     },
@@ -132,7 +123,7 @@
       "id": "no_raw_data",
       "title": "No raw data committed",
       "status": "pass",
-      "detail": "62 tracked files, none look like data",
+      "detail": "73 tracked files, none look like data",
       "fix": "",
       "gate": true,
       "evidence": []
@@ -159,7 +150,7 @@
       "id": "make_targets",
       "title": "Makefile has usable targets",
       "status": "pass",
-      "detail": "clean-cache, features, help, install, keywords, models, prep, scrape",
+      "detail": "all, api, clean-cache, features, help, install, keywords, models",
       "fix": "",
       "gate": false,
       "evidence": []
@@ -182,8 +173,8 @@
       "gate": false,
       "evidence": [
         "   |",
-        "Found 52 errors.",
-        "[*] 22 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+        "Found 15 errors.",
+        "No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option)."
       ]
     },
     {
@@ -199,7 +190,7 @@
       "id": "tests_pass",
       "title": "Tests pass",
       "status": "pass",
-      "detail": "13 passed in 4.82s",
+      "detail": "13 passed in 0.05s",
       "fix": "",
       "gate": true,
       "evidence": []
@@ -253,7 +244,7 @@
       "id": "seed",
       "title": "Randomness is seeded",
       "status": "pass",
-      "detail": "2 source(s), seeded",
+      "detail": "3 source(s), seeded",
       "fix": "",
       "gate": true,
       "evidence": []
@@ -270,9 +261,9 @@
     {
       "id": "deployment",
       "title": "Deployment artefact",
-      "status": "fail",
-      "detail": "still the stub that ships with the template",
-      "fix": "Build the demo: load what `make all` produced and let someone try it. A title and 'Not built yet' is the placeholder, not the week-6 deliverable.",
+      "status": "pass",
+      "detail": "deployment/app.py, 16 lines",
+      "fix": "",
       "gate": false,
       "evidence": []
     },

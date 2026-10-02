@@ -12,7 +12,6 @@ import pandas as pd
 
 from . import config
 
-
 # Fast rolling OLS slope
 
 def get_rolling_slope(series: pd.Series, window: int) -> pd.Series:

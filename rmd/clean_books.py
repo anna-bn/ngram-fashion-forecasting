@@ -1,5 +1,7 @@
+import os
+import sqlite3
+
 import pandas as pd
-import sqlite3, os
 
 # 1. load scraped CSV
 input_file = "rmd/data/processed/books.csv"

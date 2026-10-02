@@ -1,9 +1,11 @@
-import pandas as pd, os, sqlite3
-from sklearn.model_selection import train_test_split
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+import os
+
+import joblib
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.naive_bayes import MultinomialNB
 from sklearn.metrics import accuracy_score, classification_report
+from sklearn.model_selection import train_test_split
 
 # 1. load data (from CSV or SQLite)
 # Option a: CSV
@@ -43,3 +45,11 @@ print(classification_report(y_test, y_pred))
 os.makedirs("rmd/logs", exist_ok=True)
 pd.DataFrame([{"accuracy": acc}]).to_csv("rmd/logs/metrics.csv", index=False)
 print("Metrics saved to rmd/logs/metrics.csv")
+
+# 7. save model + vectorizer
+os.makedirs("models", exist_ok=True)
+
+joblib.dump(clf, "models/model.pkl")
+joblib.dump(vec, "models/vectorizer.pkl")
+
+print("Model and vectorizer saved in 'models/'")

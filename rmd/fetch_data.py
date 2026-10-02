@@ -1,4 +1,7 @@
-import requests, time, os
+import os
+import time
+
+import requests
 
 # genres to fetch
 genres = {

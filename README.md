@@ -19,7 +19,7 @@ Keyword generation requires a Groq API key. Create one at
 export GROQ_API_KEY="your-key-here"
 ```
 
-## Running the pipeline
+## How to run
 
 ```bash
 make keywords    # stage 1 — generate fashion keywords with an LLM

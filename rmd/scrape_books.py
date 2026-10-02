@@ -1,5 +1,8 @@
+import glob
+import os
+
+import pandas as pd
 from bs4 import BeautifulSoup
-import pandas as pd, os, glob
 
 all_books = []
 

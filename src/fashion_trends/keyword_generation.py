@@ -140,8 +140,8 @@ def build_annotation_sample(
 
 
 def run() -> None:
-    """Generate keywords and build the annotation sample. 
-    
+    """Generate keywords and build the annotation sample.
+
     Skips either step if its output file already exists.
     """
     os.makedirs(config.DATA_DIR, exist_ok=True)

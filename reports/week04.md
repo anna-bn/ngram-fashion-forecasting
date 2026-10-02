@@ -35,11 +35,8 @@
   As I explained last week, it really helped me produce code that would otherwise take me a very long time to finish, however I do understand that it would benefit my programming skills a lot if I did it by hand but that's a compromise I am willing to make. 
 
 ### Responsible Use
-
-- What did you do to make sure you *understood* the output rather than just
-  used it?
   I went through each line and made sure to understand what it did (for more complex code, this is something I struggle with but I notice that I am getting better at least grasping the concept as the weeks pass), and whenever I did not understand I asked the GenAI to explain what it did until I completely understood. This is one way I found bugs or things that didn't make sense in the GenAI's output. 
-- What principle were you following when you decided that was enough?
+  
   As long as I feel like the repo is my work and GenAI is a tool I use for convinience and learning, I think I am being responsible. At the moment there are still some sections in my src directory that I need to go over but other than that I feel comfortable with calling this repo my work. 
 
 ## 💬 4. Reflection

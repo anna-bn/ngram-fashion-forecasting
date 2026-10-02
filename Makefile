@@ -15,6 +15,13 @@ features:
 models:
 	PYTHONPATH=src python scripts/run_models.py
 
+# Deployment
+api:
+	uvicorn deployment.api:app --reload --port 8000
+
+ui:
+	streamlit run deployment/app.py
+
 # Project
 install:
 	pip install -e ".[dev]"
@@ -36,9 +43,11 @@ help:
 	@echo "make scrape      - Scrape Google Books Ngram frequencies"
 	@echo "make features    - Build the feature table"
 	@echo "make models      - Run the models"
+	@echo "make api         - Start the FastAPI service on port 8000"
+	@echo "make ui          - Start the Streamlit app"
 	@echo "make install     - Install the package and dev tools"
 	@echo "make test        - Run the test suite"
 	@echo "make clean-cache - Remove __pycache__ and .pytest_cache"
 	@echo "make prep        - Run data preparation"
 
-.PHONY: all keywords scrape features models install test clean-cache prep help
+.PHONY: all keywords scrape features models api ui install test clean-cache prep help
