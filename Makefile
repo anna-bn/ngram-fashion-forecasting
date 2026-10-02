@@ -1,5 +1,7 @@
 .DEFAULT_GOAL := help
 
+all: features models
+
 # Pipeline
 keywords:
 	PYTHONPATH=src python scripts/generate_keywords.py
@@ -12,7 +14,7 @@ features:
 
 models:
 	PYTHONPATH=src python scripts/run_models.py
-	
+
 # Project
 install:
 	pip install -e ".[dev]"
@@ -29,12 +31,14 @@ prep: scripts/prep_data.sh
 	./$<
 
 help:
+	@echo "make all         - Build features and run models"
 	@echo "make keywords    - Generate fashion keywords (needs GROQ_API_KEY)"
 	@echo "make scrape      - Scrape Google Books Ngram frequencies"
 	@echo "make features    - Build the feature table"
+	@echo "make models      - Run the models"
 	@echo "make install     - Install the package and dev tools"
 	@echo "make test        - Run the test suite"
 	@echo "make clean-cache - Remove __pycache__ and .pytest_cache"
 	@echo "make prep        - Run data preparation"
 
-.PHONY: keywords scrape features install test clean-cache prep help
+.PHONY: all keywords scrape features models install test clean-cache prep help
