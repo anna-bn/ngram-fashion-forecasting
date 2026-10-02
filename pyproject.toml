@@ -9,7 +9,7 @@ description = "Reproducible modelling pipeline."
 authors = [{name = "Anna Busari Nasiru", email = "a.a.busarinasiru@tilburguniversity.edu"}]
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["pandas", "groq", "requests", "scikit-learn", "xgboost"]
+dependencies = ["pandas", "groq", "requests", "scikit-learn", "xgboost", "beautifulsoup4"]
 
 # Tools you need to develop this, but not to run it. Installed by `make install`
 # and in the Docker image; `pip install .` on its own skips them.

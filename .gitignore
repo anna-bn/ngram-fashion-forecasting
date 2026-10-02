@@ -33,3 +33,6 @@ keys/
 .RData
 .Rhistory
 .Rproj.user/
+
+rmd/data/
+rmd/logs/

@@ -10,6 +10,9 @@ scrape:
 features:
 	PYTHONPATH=src python scripts/build_features.py
 
+models:
+	PYTHONPATH=src python scripts/run_models.py
+	
 # Project
 install:
 	pip install -e ".[dev]"
@@ -23,7 +26,7 @@ clean-cache:
 
 # Coursework
 prep: scripts/prep_data.sh
-	./$
+	./$<
 
 help:
 	@echo "make keywords    - Generate fashion keywords (needs GROQ_API_KEY)"

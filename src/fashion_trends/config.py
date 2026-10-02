@@ -60,6 +60,11 @@ NOISE_FLOOR = 1e-10
 # Minimum labelled rows a keyword must contribute to enter the sample.
 MIN_ROWS_PER_KEYWORD = 40
 
+# Modeling
+
+RESULTS_DIR = os.path.join(PROJECT_ROOT, "results")
+CUTOFFS = [1975, 1980, 1985, 1990, 1995, 2000]
+
 # General
 
 # Numerical guard for ratio denominators that may be zero. See methods.
