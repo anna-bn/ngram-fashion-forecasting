@@ -3,6 +3,10 @@
 Produces one row per (keyword, year), with lag, rolling, slope, position,
 cyclicality, lifecycle features and the five-year log-ratio target.
 Feature groups are declared in features.py.
+
+NaN means "not computable from available history", never zero. XGBoost handles
+this natively; Ridge requires imputation, applied inside a fitted pipeline so
+that it is fitted per fold.
 """
 
 import os
@@ -12,7 +16,7 @@ import pandas as pd
 
 from . import config
 
-# Fast rolling OLS slope
+# Rolling OLS slope
 
 def get_rolling_slope(series: pd.Series, window: int) -> pd.Series:
     """Slope of an OLS line fitted to each rolling window.
@@ -27,9 +31,6 @@ def get_rolling_slope(series: pd.Series, window: int) -> pd.Series:
 
 def _years_since_running_extreme(series: pd.Series, kind: str) -> pd.Series:
     """Years since the keyword's running max (or min) was last set.
-
-    A local-maximum detector is not used here: confirming a peak requires
-    future points, which would leak.
     """
     values = series.to_numpy()
     out = np.full(len(values), np.nan)
@@ -45,7 +46,6 @@ def _years_since_running_extreme(series: pd.Series, kind: str) -> pd.Series:
         out[i] = i - best_idx
     return pd.Series(out, index=series.index)
 
-
 # Per-keyword feature engineering
 
 def engineer_keyword_features(group: pd.DataFrame) -> pd.DataFrame:
@@ -55,65 +55,60 @@ def engineer_keyword_features(group: pd.DataFrame) -> pd.DataFrame:
     horizon = config.FORECAST_HORIZON
     cycle = config.CYCLE_LENGTH
 
+
     # Base signal
     df["sig_t"] = np.log1p(df["frequency"])
     sig = df["sig_t"]
 
-    df["rel_year"] = df["year"] - config.NGRAM_YEAR_START
 
     # Autoregressive lags
     for lag in config.FEATURE_LAGS:
         df[f"sig_lag_{lag}"] = sig.shift(lag)
 
-    # Momentum
+
+    # Rate of change
     for w in config.FEATURE_WINDOWS:
         df[f"slope_{w}yr"] = get_rolling_slope(sig, window=w)
-    # Second-order momentum: the rate of change of the five-year slope
+    # Second order: the rate of change of the five-year slope
     df["slope_accel_5"] = df["slope_5yr"] - df["slope_5yr"].shift(5)
 
-    # Volatility
+
+    # Rolling level and variability
     for w in config.FEATURE_WINDOWS:
         df[f"roll_mean_{w}"] = sig.rolling(w).mean()
         df[f"roll_std_{w}"] = sig.rolling(w).std()
-    # Scale-free volatility: a noisy rare term and a noisy common term compare
     df["cv_10"] = df["roll_std_10"] / (df["roll_mean_10"].abs() + eps)
 
-    # --- Block D: position within own history -----------------------------
+    # Position within own history
     for w in config.FEATURE_WINDOWS:
         prior_max = sig.shift(1).rolling(w).max()
-        df[f"ratio_prior_max_{w}"] = sig / (prior_max + eps)
-    # Percentile of the current value within its own trailing distribution.
+        df[f"ratio_prior_max_{w}"] = sig / prior_max.where(prior_max > 0) # turns 0 denominators into NaN
+    # How sig_t ranks against the previous 20 years
     df["pct_rank_20"] = sig.rolling(cycle).apply(
         lambda y: (y[:-1] < y[-1]).mean(), raw=True
     )
-    # How far below its all-time high the term currently sits: the
-    # "dormant and possibly due for revival" signal.
+    # How far below its all-time high the term currently sits
     expanding_max = sig.expanding().max()
-    df["drawdown_from_peak"] = sig / (expanding_max + eps)
+    df["drawdown_from_peak"] = sig / expanding_max.where(expanding_max > 0)
 
-    # --- Block E: cyclicality --------------------------------------------
-    # Direct comparisons to one cycle ago. Ridge can only take linear
-    # combinations of features, so without these it structurally cannot
-    # express "compare now to 20 years ago" from the two levels alone.
-    df["ratio_vs_lag20"] = sig / (sig.shift(cycle) + eps)
-    df["diff_vs_lag20"] = sig - sig.shift(cycle)
-    # Self-calibrating cycle position: does not hard-code 20 years.
+
+    # Cyclicality
+    lag20 = sig.shift(cycle)
+    df["ratio_vs_lag20"] = sig / lag20.where(lag20 > 0)
+    df["diff_vs_lag20"] = sig - lag20
     df["years_since_peak"] = _years_since_running_extreme(sig, "max")
     df["years_since_trough"] = _years_since_running_extreme(sig, "min")
-    # Tests whether ~20-year periodicity is actually present for this keyword,
-    # rather than assuming it. This is the feature that speaks most directly
-    # to the cyclicality question in RQ3.
     df["autocorr_lag20"] = sig.rolling(config.CYCLE_AUTOCORR_WINDOW).corr(
         sig.shift(cycle)
     )
 
-    # --- Block F: lifecycle and support -----------------------------------
+    # lifecycle and support
     nonzero = df["frequency"] > 0
     if nonzero.any():
         first_year = df.loc[nonzero.idxmax(), "year"]
         years_since = (df["year"] - first_year).astype(float)
-        # NaN before the term ever appears: "did not exist yet" and "first
-        # year of existence" are different states and must not both read 0.
+        # NaN before first appearance, so that "did not exist yet" and "first
+        # year of existence" are not both recorded as 0
         df["years_since_first_appearance"] = years_since.where(years_since >= 0)
     else:
         df["years_since_first_appearance"] = np.nan
@@ -122,37 +117,24 @@ def engineer_keyword_features(group: pd.DataFrame) -> pd.DataFrame:
     zero_groups = (~(~nonzero)).cumsum()
     df["zero_run_length"] = (~nonzero).groupby(zero_groups).cumsum()
 
-    # --- Block H: within-keyword normalization ----------------------------
-    # Pooled across keywords, trailing signal shape barely correlates with the
-    # target (r ~ -0.02); computed *within* keyword it is an order of magnitude
-    # stronger (r ~ -0.18), because each term sits at its own baseline level
-    # and pooling cancels the relationship. These features express the signal
-    # relative to the keyword's own history, so a model does not have to spend
-    # capacity inferring a separate intercept per keyword.
-    #
-    # Expanding (not full-series) statistics: the value at t uses only data up
-    # to t, so nothing leaks backwards from the future.
+    # within-keyword normalization: expresses the current value relative to the
+    # term's own history, so that terms at different baseline levels compare.
     expanding_mean = sig.expanding().mean()
     expanding_std = sig.expanding().std()
+    # How many standard deviations above or below its own historical average
     df["sig_z_expanding"] = (sig - expanding_mean) / (expanding_std + eps)
+    # The same comparison without dividing, so it keeps the original units
     df["sig_vs_expanding_mean"] = sig - expanding_mean
-    # Same idea at window scale: where does the current value sit within the
-    # trailing window, in that window's own units?
+    # Same idea over a fixed window rather than the full history
     for w in [10, 20]:
         df[f"sig_z_{w}"] = (sig - df[f"roll_mean_{w}"]) / (df[f"roll_std_{w}"] + eps)
 
-    # --- Target -----------------------------------------------------------
-    # Log ratio is the training target: it is symmetric and finite where a
-    # raw percentage change off a near-zero base is not.
-    #
-    # Where a keyword's frequency falls to exactly zero within the horizon the
-    # ratio is undefined, so the target is left missing rather than filled with
-    # a placeholder. Adding an epsilon would assign those rows a large negative
-    # value whose magnitude is set by the epsilon rather than by the data.
+    # Target: log ratio of the frequency five years ahead to the frequency now. 
+    # The log makes it symmetric.
     future = df["frequency"].shift(-horizon)
-    ratio = future / df["frequency"]
+    ratio = (future / df["frequency"]).replace([np.inf, -np.inf], np.nan)
     df[f"target_log_{horizon}"] = np.log(ratio.where(ratio > 0))
-    # Kept for interpretation and reporting only — do not train on this.
+    # Kept for interpretation and reporting only. Do not train on this!
     df[f"target_pct_{horizon}"] = np.where(
         df["frequency"] > 0,
         (future - df["frequency"]) / df["frequency"],
@@ -161,42 +143,7 @@ def engineer_keyword_features(group: pd.DataFrame) -> pd.DataFrame:
 
     return df
 
-
-# -------------------------------------------------------------------------
-# Panel-level steps
-# -------------------------------------------------------------------------
-def add_corpus_normalization(df: pd.DataFrame) -> pd.DataFrame:
-    """Detrend against the cross-sectional mean of all keywords per year.
-
-    Google Books' composition shifts over time (volume, genre mix, the
-    scientific-literature skew documented by Pechenick et al., 2015), so a
-    rising raw frequency may reflect the corpus growing rather than the term
-    gaining cultural prominence. Because every keyword is measured on the
-    same years, the other keywords act as a control series: subtracting the
-    per-year mean turns each feature from "did this term rise" into "did this
-    term rise relative to fashion vocabulary generally".
-
-    This uses only contemporaneous data (year t across keywords), so it
-    introduces no look-ahead leakage.
-    """
-    df = df.copy()
-    corpus_mean = df.groupby("year")["sig_t"].transform("mean")
-    df["corpus_mean_t"] = corpus_mean
-    df["sig_t_detrended"] = df["sig_t"] - corpus_mean
-    return df
-
-
-def add_insufficient_history_flag(df: pd.DataFrame, feature_cols: list[str]) -> pd.DataFrame:
-    """Flag rows where any window-derived feature was not computable.
-
-    Lets a model distinguish "this window was structurally unavailable" from
-    "this window was genuinely flat/zero" — the two look identical once NaNs
-    are imputed for Ridge.
-    """
-    df = df.copy()
-    df["insufficient_history"] = df[feature_cols].isna().any(axis=1).astype(int)
-    return df
-
+# Operations across all keywords
 
 def build_feature_table(df_raw: pd.DataFrame) -> pd.DataFrame:
     """Run per-keyword engineering across the whole panel, then panel-level steps."""
@@ -205,16 +152,7 @@ def build_feature_table(df_raw: pd.DataFrame) -> pd.DataFrame:
         for _, group in df_raw.groupby("keyword", sort=True)
     ]
     df = pd.concat(chunks, ignore_index=True)
-    df = add_corpus_normalization(df)
-
-    window_cols = [
-        c
-        for c in df.columns
-        if c.startswith(("sig_lag_", "roll_", "slope_", "ratio_", "autocorr_", "pct_rank_"))
-    ]
-    df = add_insufficient_history_flag(df, window_cols)
     return df
-
 
 def filter_modelling_rows(
     df: pd.DataFrame,
@@ -222,15 +160,12 @@ def filter_modelling_rows(
     horizon: int = config.FORECAST_HORIZON,
     min_rows_per_keyword: int = config.MIN_ROWS_PER_KEYWORD,
 ) -> pd.DataFrame:
-    """Restrict to rows that can actually support supervised learning.
-
-    Deliberately NOT a blanket dropna(): that would discard every row with any
-    unavailable long window and defeat the point of keeping NaNs for XGBoost.
+    """Keep only rows that can be used for training and evaluation.
 
     Three requirements, applied in order:
       1. a defined target
-      2. a base frequency above the detection noise floor
-      3. enough labelled rows from the keyword to be worth fitting
+      2. frequency above the noise floor (currently 0, so no rows are removed)
+      3. enough labelled rows from the keyword to span the walk-forward folds
     """
     target_col = f"target_log_{horizon}"
     n_start = len(df)
@@ -254,15 +189,8 @@ def filter_modelling_rows(
     return df
 
 
-# NOTE: corpus-relative targets are deliberately NOT built here. Subtracting a
-# per-year cross-sectional mean over the full panel leaks test-period
-# information into training targets, because the mean for year t is computed
-# from every keyword's t -> t+HORIZON change. See fashion_trends.drift for the
-# fold-aware, leakage-free replacement.
-
-
 def run() -> None:
-    """Orchestrate stage 3."""
+    """Build features"""
     os.makedirs(config.DATA_DIR, exist_ok=True)
 
     if not os.path.exists(config.NGRAM_RAW_PATH):
@@ -291,8 +219,3 @@ def run() -> None:
     target_col = f"target_log_{config.FORECAST_HORIZON}"
     print(f"\n{target_col} distribution:")
     print(df_model[target_col].describe().round(4))
-    print(
-        "\nCorpus drift is NOT removed here: doing so requires the per-year "
-        "cross-sectional mean, which embeds future information. Use "
-        "fashion_trends.drift.DriftCorrector inside each walk-forward fold."
-    )

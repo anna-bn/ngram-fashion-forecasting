@@ -33,7 +33,6 @@ import math
 GROUPS: dict[str, list[str]] = {
     "level": [
         "sig_t",
-        "sig_t_detrended",
         "sig_lag_1",
         "sig_lag_2",
         "sig_lag_3",
@@ -45,7 +44,7 @@ GROUPS: dict[str, list[str]] = {
         "roll_mean_15",
         "roll_mean_20",
     ],
-    "momentum": [
+    "rate_of_change": [
         "slope_5yr",
         "slope_10yr",
         "slope_15yr",
@@ -82,11 +81,6 @@ GROUPS: dict[str, list[str]] = {
         "years_since_first_appearance",
         "nonzero_frac_10",
         "zero_run_length",
-        "insufficient_history",
-    ],
-    "context": [
-        "rel_year",
-        "corpus_mean_t",
     ],
 }
 
@@ -103,10 +97,6 @@ NON_FEATURES: set[str] = {
 LOOKBACK: dict[str, float] = {
     # no history: current observation only
     "sig_t": 0,
-    "sig_t_detrended": 0,
-    "rel_year": 0,
-    "corpus_mean_t": 0,
-    "insufficient_history": 0,
     # explicit lags
     "sig_lag_1": 1,
     "sig_lag_2": 2,

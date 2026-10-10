@@ -56,7 +56,7 @@ CYCLE_LENGTH = 20
 # Trailing window used to measure whether CYCLE_LENGTH periodicity is present
 CYCLE_AUTOCORR_WINDOW = 40
 # Rows below this are dropped because they are numerically unstable. See methods.
-NOISE_FLOOR = 1e-10
+NOISE_FLOOR = 0
 # Minimum labelled rows a keyword must contribute to enter the sample.
 MIN_ROWS_PER_KEYWORD = 40
 

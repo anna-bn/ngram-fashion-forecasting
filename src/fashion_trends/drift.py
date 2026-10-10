@@ -1,26 +1,9 @@
-"""Fold-aware corpus drift correction.
+"""Fold-aware removal of the component of change shared across all keywords.
 
-The Google Books corpus expands unevenly, so the absolute five-year log change
-contains a large component shared by every keyword (about -0.38 in the early
-1950s, +0.48 by 2006). Removing it is necessary, but *how* it is removed decides
-whether the evaluation is honest.
-
-Subtracting the per-year cross-sectional mean computed over the whole panel --
-the obvious implementation -- leaks: the mean for test year 1986 is built from
-every keyword's 1986->1991 change, which is test-period information that would
-not exist at prediction time.
-
-This module removes the same component using only information available at the
-forecast origin. Standing at year T, an analyst knows every frequency up to T,
-so the most recent *fully realised* drift is the one for origin year T - HORIZON
-(its target landed at T). Drift for later origins has not happened yet and must
-be projected. `DriftCorrector` fits on training rows, then projects forward with
-a flat carry of the last few observed years -- deliberately the dullest possible
-extrapolation, so that any measured skill belongs to the model rather than to a
-clever drift forecast.
-
-Expect worse headline numbers than the leaky version. That is the correct
-outcome: the leaky figures were partly scoring knowledge of the future.
+Terms rise and fall together to some extent, and that shared movement is not
+specific to any one term. It is estimated from training rows only, since
+measuring it across the whole dataset would use information from after the
+point being forecast.
 """
 
 import pandas as pd
@@ -38,11 +21,10 @@ class DriftCorrector:
     Parameters
     ----------
     horizon:
-        Forecast horizon in years. Only origin years whose target has fully
-        landed by the training cutoff are treated as observed.
+        Forecast horizon in years. A year's value is treated as observed only
+        once its target has landed within the training window.
     n_recent:
-        How many of the most recent observed years to average when projecting
-        drift onto unseen years.
+        Number of recent observed years averaged to project onto later years.
     """
 
     def __init__(self, horizon: int = 5, n_recent: int = 5):
