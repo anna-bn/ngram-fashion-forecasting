@@ -41,3 +41,5 @@ Then start the page in a second terminal:
 ```bash
 make ui
 ```
+
+![Streamlit app](../docs/streamlit-app.png)

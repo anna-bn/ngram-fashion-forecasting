@@ -125,7 +125,7 @@ def engineer_keyword_features(group: pd.DataFrame) -> pd.DataFrame:
     for w in [10, 20]:
         df[f"sig_z_{w}"] = (sig - df[f"roll_mean_{w}"]) / (df[f"roll_std_{w}"] + eps)
 
-    # Target: log ratio of the frequency five years ahead to the frequency now. 
+    # Target: log ratio of the frequency five years ahead to the frequency now.
     # The log makes it symmetric.
     future = df["frequency"].shift(-horizon)
     ratio = (future / df["frequency"]).replace([np.inf, -np.inf], np.nan)

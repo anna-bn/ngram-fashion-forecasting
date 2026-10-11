@@ -29,8 +29,12 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.ruff]
+cache-dir = "/tmp/ruff_cache"
 line-length = 120
 exclude = [".venv", "data", "results", "notebooks", "overleaf-docker"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/fashion_trends/keyword_generation.py" = ["E501"]
