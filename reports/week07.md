@@ -6,13 +6,13 @@
 > **Wednesday 14 October, 08:00** and it is what we grade. Aim for 800–1200 words
 > covering:
 
-- [ ] **Snapshot**: what is in this repository, with a link per piece
-- [ ] **How to try it**: the commands that prove it is alive, and what to expect
-- [ ] **Why these pieces matter**: each one tied to a failure it prevents
-- [ ] **Deep-dives**: the topics you took further, with links to the commits
-- [ ] **Peer feedback**: what you changed after week 4, or why you did not
-- [ ] **GenAI Literacy Synthesis** (see below), or a pointer to your essay
-- [ ] **What next**: realistic, scoped steps if this became a real project
+- [✓] **Snapshot**: what is in this repository, with a link per piece
+- [✓] **How to try it**: the commands that prove it is alive, and what to expect
+- [✓] **Why these pieces matter**: each one tied to a failure it prevents
+- [✓] **Deep-dives**: the topics you took further, with links to the commits
+- [✓] **Peer feedback**: what you changed after week 4, or why you did not
+- [✓] **GenAI Literacy Synthesis** (see below), or a pointer to your essay
+- [✓] **What next**: realistic, scoped steps if this became a real project
 
 > [!note] See course page for detailed information!
 

@@ -1,47 +1,51 @@
 # 📅 Week 6: Web deployment & model serving
 
 ## 🛠️ 1. What I Built
-
 - **Summary**: I put the week 5 classifier behind a web service. The classifier and vectorizer are now saved to `models/` as pickles instead of being retrained on every request, a FastAPI service loads them once at startup and exposes a `/predict` endpoint that takes a book title and returns a genre, plus a `/health` endpoint to check the service is up. On top of that there is a Streamlit page where you can type a title and get a prediction back, with the model's test accuracy shown in the sidebar so it is clear the predictions are often wrong. I also added `api` and `ui` targets to the Makefile so neither command has to be remembered.
 - **Key Tools Used**: FastAPI, uvicorn, Streamlit, joblib, scikit-learn, Make, curl
-- **Artifact Location**: `deployment/api.py`, `deployment/app.py`, `rmd/classify.py` (model saving), `Makefile`, `rmd/README.md`, `docs/streamlit-app.png`
+- **Artifact Location**: 
+    * [deployment/api.py](https://gitlab.uvt.nl/rmd/2026-fall/u276920/-/blob/d9c6f73a2aea1621e483ec6e0e0a175c34a98e3c/deployment/api.py)
+    * [deployment/app.py](https://gitlab.uvt.nl/rmd/2026-fall/u276920/-/blob/d9c6f73a2aea1621e483ec6e0e0a175c34a98e3c/deployment/app.py)
+    * [rmd/classify.py](https://gitlab.uvt.nl/rmd/2026-fall/u276920/-/blob/d9c6f73a2aea1621e483ec6e0e0a175c34a98e3c/rmd/classify.py)
+    * [Makefile](https://gitlab.uvt.nl/rmd/2026-fall/u276920/-/blob/d9c6f73a2aea1621e483ec6e0e0a175c34a98e3c/rmd/Makefile)
+    * [rmd/README.md](https://gitlab.uvt.nl/rmd/2026-fall/u276920/-/blob/d9c6f73a2aea1621e483ec6e0e0a175c34a98e3c/rmd/README.md)
 - **How to Run**:
-  - [`pip install -e ".[dev]"`] Installation steps (if needed)
-  - [Train and save the model: `python -m rmd.classify` Start the API: `make api`, then in a second terminal `make ui`] Run command(s)
-  - [`curl http://localhost:8000/health` returns `{"status":"RMD-OK"}`, and the Streamlit page at `http://localhost:8501` returns a genre for any title you enter] Expected output
+    * Installation: Run `pip install -e ".[dev]"` from the repository root.
+    * Commands: Train and save the model with `python -m rmd.classify`. Start the API with make api, then open a second terminal and run make ui.
+    * Expected output: Running curl http://localhost:8000/health returns `{"status":"RMD-OK"}`. The Streamlit interface at http://localhost:8501 lets users enter a book title and receive a predicted genre.
 
 ## 🔍 2. My Exploration
-- **What I Investigated Further**: I went further with the Streamlit app, adding sample titles in the sidebar that fill the text box when clicked, and a button that runs the model over six titles from the dataset and shows actual against predicted in a table. 
-- **Where to look**: `deployment/app.py` `docs/streamlit-app.png`
+- **What I Investigated Further**: I expanded the Streamlit app by adding sample titles in the sidebar that automatically fill the input field when clicked. I also added a button that runs predictions on six titles from the dataset and displays the actual and predicted genres side by side in a table.
+- **Where to look**: [deployment/app.py](https://gitlab.uvt.nl/rmd/2026-fall/u276920/-/blob/d9c6f73a2aea1621e483ec6e0e0a175c34a98e3c/deployment/app.py) and [docs/streamlit-app.png](https://gitlab.uvt.nl/rmd/2026-fall/u276920/-/blob/d9c6f73a2aea1621e483ec6e0e0a175c34a98e3c/docs/streamlit-app.png)
 
 ## 🤖 3. Use of GenAI
-- **What I Asked It To Do**: I asked for help working through the week 6 workbook the same way as last week, with the workbook's code adapted to my own folder structure so nothing would clash with my project. I also asked it to extend the Streamlit app beyond what the workbook required, and for help clearing the ruff errors that showed up once ruff was actually installed.
-- **What I Got and Did With It**: It flagged that the workbook contradicts itself, telling you to put the API in `deployment/` but then writing `uvicorn src.api:app` in the commands, and gave me the corrected path. It also spotted that the workbook's Dockerfile copies `src` and `models` but never `deployment`, so the API file would not have been in the image at all. For ruff I took its suggestion to raise the line length. I wrote the extended Streamlit app from its draft and ran it to check the sample buttons and the example predictions table actually worked.
-- **Risks or Misuses You Noticed**: It kept guessing why the ruff errors kept occuring. Although not a major risk, its guesswork something to keep in mind. 
+- **What I Asked It To Do**:
+    * Help me work through the Week 6 workbook, adapting the code to my folder structure to avoid conflicts with my existing project.
+    * Extend the Streamlit app beyond the workbook requirements.
+    * Help resolve the Ruff errors that appeared once Ruff was installed.
+- **What I Got and Did With It**: 
+    * Identified an inconsistency in the workbook: it placed the API in `deployment/` but used `uvicorn src.api:app` in the commands. I used the corrected path.
+    * Spotted that the workbook’s Dockerfile copied `src` and `models` but not `deployment`, meaning the API file would be missing from the Docker image.
+    * Followed its suggestion to increase the line length in the Ruff configuration.
+    * Implemented the extended Streamlit app based on its draft and tested that the sample buttons and example predictions table worked as expected.
+- **Risks or Misuses You Noticed**:
+    * It sometimes guessed the causes of recurring Ruff errors instead of identifying the issue immediately. Although this was not a major risk, it reminded me to verify its explanations rather than assume they are correct.
 
 ### AI–Reproducibility Connection
-- How did your GenAI use (or non-use) affect the reproducibility of your work
-  this week?
-  It helped me get the service to a point where someone else can actually run it. The model is saved to a file instead of being retrained every time, both commands have their own Makefile target, and the steps are written down in a README. Before this week the only way to see the classifier do anything was to run the training script and read the terminal output.
-- Would the generated code need extra documentation or verification before
-  someone else could rely on it?
-  Some of it. The service needs the model file to exist before it will start, and that file is not in the repo, so anyone cloning it has to train the model first. The app also needs the data files from last week's pipeline. I wrote the steps in the README in the right order, but if someone skips one they just get an error that does not explain what went wrong.
+GenAI helped me make my classifier more reproducible and accessible by turning it into a service that others can run. The model is saved to a file instead of being retrained for every request, both services have their own Makefile targets, and the setup steps are documented in a README. Before this week, the only way to use the classifier was to run the training script and read the terminal output.
+
+However, the generated code still needs some additional documentation and verification before others can rely on it. The API requires a trained model file that is not included in the repository, so anyone cloning the project must train the model first. The app also depends on data files generated by the previous week’s pipeline. Although I documented the required steps in the README in the correct order, skipping a step can result in an error that does not clearly explain what went wrong.
 
 ### This Week's Trade-off
 - **Efficiency vs. learning**: GenAI saved me a lot of time this week as I had never used FastAPI or Streamlit before. I did not have to spend hours looking at documentation to implement them in my repo, which saved me a lot of time but cost me a learning opportunity.
-- **If you chose not to use GenAI for something**: This week I did not work on the pipeline of my Capstone project so there weren't any decisions that had to be made, which is when I usually handle myself.
+- **If you chose not to use GenAI for something**: This week I did not work on the pipeline of my capstone project so there weren't any decisions that had to be made, which is when I usually handle myself.
 
 ### Responsible Use
-- What did you do to make sure you *understood* the output rather than just
-  used it?
-  I asked GenAI to explain the changes it had to make in the notebook in order to not overwrite any of my existing files, to make sure it didn't include or exlude anything beyond of what I asked it. 
-- What principle were you following when you decided that was enough?
-  I thought this was enough because of the simplicity of the task (basically following the notebook and making slight changes to adjust to my needs).
+I made sure I understood the output by asking GenAI to explain the changes it made to the notebook to avoid overwriting existing files. This helped me check that it had not included or excluded anything beyond what I asked for. I considered this sufficient because the task was relatively simple, mainly following the workbook and making small adjustments to fit my project.
 
 ## 💬 4. Reflection
-- How did this week's work support reproducibility or deployment?
-  This is the first week where the work is deployment rather than reproducibility. The model is saved once and loaded by the service instead of being retrained on every request, which is both faster and means the thing being served is a fixed artefact rather than something that could change between runs. The two commands to start it are Makefile targets.
-- What was most confusing, or most interesting?
-  The most interesting part this week was seeing how the model classified the book titles I fed it. When it got something wrong, the mistake often made sense from the wording. For example it classified "The Silent Patient", a psychological thriller, as science, probably because of the word "patient". The model is only looking at individual words with no sense of what the title is about, so a single word that appears often in science titles is enough to pull the whole prediction that way.
-- If someone else opened your repo today, what would help them use this part?
-  The README in `rmd/` has the commands in the right order, which is what they would need. The bigger issue is that the thing being served is the book classifier from the exercise, not my own model, so someone opening the repo would see a demo that has nothing to do with my thesis. That is because my pipeline never saves the model it fits, which I only noticed this week and should fix soon.
+This week’s work focused more on deployment than reproducibility. The model is saved once and loaded by the service instead of being retrained for every request. This makes predictions faster and ensures the service uses a fixed model rather than potentially changing between runs. I also added Makefile targets to make starting the API and UI easier.
+
+The most interesting part was seeing how the model classified different book titles. When it made mistakes, they often made sense based on the wording. For example, it classified The Silent Patient, a psychological thriller, as science, probably because of the word “patient”. Since the model relies on individual words rather than understanding the title’s meaning, a word commonly associated with science titles can influence the prediction.
+
+Someone opening my repository could use the README in `rmd/` to follow the setup instructions and run the services in the correct order. However, the deployed model is still the book classifier from the exercise rather than a model related to my thesis. I realised this week that my thesis pipeline does not save the trained model, which is something I need to address.

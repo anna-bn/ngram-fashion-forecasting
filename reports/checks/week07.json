@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "mode": "course",
+  "week": 7,
+  "repo": "/Users/annasmac/Desktop/academic/Master Tilburg Uni/Main phase/Semester 2/u276920",
+  "generated": "2026-10-11T19:03:06+00:00",
+  "commit": "d9c6f73a2aea1621e483ec6e0e0a175c34a98e3c",
+  "summary": {
+    "passed": 29,
+    "failed": 1,
+    "skipped": 2,
+    "gate_failed": 1
+  },
+  "results": [
+    {
+      "id": "readme",
+      "title": "README with run instructions",
+      "status": "pass",
+      "detail": "1483 words",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "gitignore",
+      "title": ".gitignore present",
+      "status": "pass",
+      "detail": "includes a data/ rule",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "reports_present",
+      "title": "Weekly reports written",
+      "status": "pass",
+      "detail": "6 of 6 written",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "reports_sections",
+      "title": "Report sections filled in",
+      "status": "pass",
+      "detail": "6 report(s) complete",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "artifact_links",
+      "title": "Reports link to artefacts",
+      "status": "pass",
+      "detail": "linked in 6 report(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "check_reports",
+      "title": "Check reports committed",
+      "status": "pass",
+      "detail": "6 of 6 committed",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "reports_genai",
+      "title": "GenAI documented (or opt-out essay)",
+      "status": "pass",
+      "detail": "documented in every report",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "genai_reproducibility",
+      "title": "GenAI\u2013reproducibility connection",
+      "status": "pass",
+      "detail": "answered in 5 report(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "genai_tradeoff",
+      "title": "GenAI trade-off considered",
+      "status": "pass",
+      "detail": "answered in 4 report(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "genai_responsible",
+      "title": "Responsible use articulated",
+      "status": "pass",
+      "detail": "answered in 3 report(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "no_raw_data",
+      "title": "No raw data committed",
+      "status": "pass",
+      "detail": "80 tracked files, none look like data",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "ssh_key",
+      "title": "SSH public key submitted",
+      "status": "pass",
+      "detail": "u276920.pub: ssh-ed25519",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "makefile",
+      "title": "Makefile present",
+      "status": "pass",
+      "detail": "",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "make_targets",
+      "title": "Makefile has usable targets",
+      "status": "pass",
+      "detail": "all, api, clean-cache, features, help, install, keywords, models",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "scripts_dir",
+      "title": "scripts/ directory",
+      "status": "pass",
+      "detail": "6 script(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "lint",
+      "title": "Code style (ruff)",
+      "status": "pass",
+      "detail": "",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "tests_dir",
+      "title": "tests/ with at least one test file",
+      "status": "pass",
+      "detail": "3 file(s)",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "tests_pass",
+      "title": "Tests pass",
+      "status": "pass",
+      "detail": "13 passed, 1 warning in 0.15s",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "tests_nontrivial",
+      "title": "Tests assert something real",
+      "status": "pass",
+      "detail": "5 of 5 assertion(s) exercise your code",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "env_file",
+      "title": "Environment captured",
+      "status": "pass",
+      "detail": "pyproject.toml, requirements.txt",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "dockerfile",
+      "title": "Dockerfile present",
+      "status": "pass",
+      "detail": "",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "docker_build",
+      "title": "Docker image builds",
+      "status": "skip",
+      "detail": "slow check \u2014 add --slow to include it",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "data_provenance",
+      "title": "Data provenance documented",
+      "status": "pass",
+      "detail": "895 words",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "seed",
+      "title": "Randomness is seeded",
+      "status": "pass",
+      "detail": "3 source(s), seeded",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "make_all",
+      "title": "`make all` runs end to end",
+      "status": "skip",
+      "detail": "slow check \u2014 add --slow to include it",
+      "fix": "",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "deployment",
+      "title": "Deployment artefact",
+      "status": "pass",
+      "detail": "deployment/app.py, 36 lines",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "genai_philosophy",
+      "title": "GenAI philosophy draft",
+      "status": "pass",
+      "detail": "528 words",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "final_tag",
+      "title": "v1.0-final tag",
+      "status": "fail",
+      "detail": "not found",
+      "fix": "Tag your submission: git tag v1.0-final && git push origin v1.0-final",
+      "gate": true,
+      "evidence": []
+    },
+    {
+      "id": "final_synthesis",
+      "title": "AI Literacy Synthesis",
+      "status": "pass",
+      "detail": "602 words in README.md",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "final_portfolio",
+      "title": "README is the final portfolio",
+      "status": "pass",
+      "detail": "1483 words, template text replaced",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "citation",
+      "title": "Citation metadata",
+      "status": "pass",
+      "detail": "Forecasting Fashion Macro-Trend Trajectories \u2014 family-names: \"Busari Nasiru\"",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    },
+    {
+      "id": "example_deps",
+      "title": "Example dependencies removed",
+      "status": "pass",
+      "detail": "requirements.txt is yours, not ours",
+      "fix": "",
+      "gate": false,
+      "evidence": []
+    }
+  ]
+}
