@@ -1,35 +1,20 @@
 """Feature registry: conceptual groups and lookback windows.
 
-Two things are declared here, both *a priori* -- by what a feature represents,
-not by how it performed:
+GROUPS assigns each feature to a conceptual block, used for the ablation in RQ3.
+LOOKBACK records how many years of history each feature reaches back, used for
+the input-window comparison in RQ1.
 
-  GROUPS    conceptual blocks, for ablation studies (RQ3)
-  LOOKBACK  how many years of history each feature reaches back, for the
-            input-window comparison (RQ1)
+Both are assigned by what each feature measures, decided before any results
+were examined.
 
-Why groups rather than individual features: the engineered columns are almost
-perfectly collinear (roll_mean_5 correlates 0.999 with sig_lag_2, and
-ratio_prior_max_15 with ratio_prior_max_20 at 1.000). Attribution to a single
-column is therefore arbitrary -- a tree model splits on whichever twin it saw
-first, and SHAP divides credit between interchangeable variables essentially at
-random. Reporting at group level is stable under that collinearity and maps
-onto claims the thesis can actually make ("cyclicality features do not
-contribute") instead of ones it cannot ("slope_15yr matters more than
-slope_20yr").
-
-Groups are fixed before any results are inspected. Selecting features by
-observed performance would invalidate the walk-forward estimates, since the
-choice would be informed by the test folds.
-
-LOOKBACK notes: expanding-history features (drawdown, years_since_*, the
-expanding z-scores) have unbounded reach and are marked math.inf, so a
-"window <= 5" condition correctly excludes them rather than quietly granting
-it sixty years of history.
+Some features look at the keyword's entire history rather than a fixed window.
+These are marked math.inf, so that a window condition excludes them instead of
+letting them through with access to the full series.
 """
 
 import math
 
-# --- Conceptual groups -----------------------------------------------------
+# Conceptual groups
 GROUPS: dict[str, list[str]] = {
     "level": [
         "sig_t",
@@ -80,7 +65,6 @@ GROUPS: dict[str, list[str]] = {
     "lifecycle": [
         "years_since_first_appearance",
         "nonzero_frac_10",
-        "zero_run_length",
     ],
 }
 
@@ -93,9 +77,9 @@ NON_FEATURES: set[str] = {
     "target_pct_5",
 }
 
-# --- Lookback horizon, in years -------------------------------------------
+# Lookback horizon, in years
 LOOKBACK: dict[str, float] = {
-    # no history: current observation only
+    # no history
     "sig_t": 0,
     # explicit lags
     "sig_lag_1": 1,
@@ -109,7 +93,7 @@ LOOKBACK: dict[str, float] = {
     "roll_std_5": 5,
     "slope_5yr": 5,
     "ratio_prior_max_5": 5,
-    "slope_accel_5": 10,  # 5-year slope differenced 5 years back
+    "slope_accel_5": 10,  # two 5-year windows: the current slope and the one 5 years back
     "roll_mean_10": 10,
     "roll_std_10": 10,
     "slope_10yr": 10,
@@ -137,11 +121,10 @@ LOOKBACK: dict[str, float] = {
     "years_since_peak": math.inf,
     "years_since_trough": math.inf,
     "years_since_first_appearance": math.inf,
-    "zero_run_length": math.inf,
 }
 
 
-# --- Accessors -------------------------------------------------------------
+# Accessors
 def all_features() -> list[str]:
     """Every declared predictor, in group order."""
     return [c for cols in GROUPS.values() for c in cols]

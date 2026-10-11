@@ -28,7 +28,6 @@ def get_rolling_slope(series: pd.Series, window: int) -> pd.Series:
         lambda y: np.dot(x_dev, y) / denom, raw=True
     )
 
-
 def _years_since_running_extreme(series: pd.Series, kind: str) -> pd.Series:
     """Years since the keyword's running max (or min) was last set.
     """
@@ -113,9 +112,6 @@ def engineer_keyword_features(group: pd.DataFrame) -> pd.DataFrame:
     else:
         df["years_since_first_appearance"] = np.nan
     df["nonzero_frac_10"] = nonzero.rolling(10).mean()
-    # Length of the run of zeros ending at t (0 if the current year is nonzero).
-    zero_groups = (~(~nonzero)).cumsum()
-    df["zero_run_length"] = (~nonzero).groupby(zero_groups).cumsum()
 
     # within-keyword normalization: expresses the current value relative to the
     # term's own history, so that terms at different baseline levels compare.
