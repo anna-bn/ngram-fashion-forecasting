@@ -67,7 +67,7 @@ Rules:
         model=config.KEYWORD_MODEL_NAME,
         messages=[{"role": "user", "content": prompt}],
         temperature=0,
-        frequency_penalty=0.3,
+        frequency_penalty=0.8,
     )
 
     raw_output = completion.choices[0].message.content.strip()
@@ -85,8 +85,8 @@ Rules:
     cleaned_csv = "\n".join(lines[csv_start_idx:])
 
     # Read CSV into DataFrame
-    df = pd.read_csv(io.StringIO(cleaned_csv))
-    df.columns = [str(c).lower() for c in df.columns]
+    df = pd.read_csv(io.StringIO(cleaned_csv), names=["id", "category", "keyword"], header=None, on_bad_lines="skip")
+    df = df[df["id"].astype(str).str.lower() != "id"] # Drops the header if the model does include it
 
     return df[["id", "keyword"]]
 

@@ -1,6 +1,14 @@
 """Modelling: walk-forward evaluation of Ridge against the baselines.
 
-Every fold repeats the same sequence, and the order matters:
+The pipeline runs in four stages, each with a Makefile target and each writing
+its output to `results/` so the next can pick it up:
+
+  split    define the walk-forward folds
+  train    fit a drift corrector and a model on each fold's training rows
+  predict  apply them to each fold's test rows
+  results  aggregate into a results table and an error plot
+
+Within every fold the order matters:
 
   1. split with an embargo of one forecast horizon
   2. fit the drift corrector on the training rows only
@@ -18,8 +26,11 @@ fitted per fold; imputing globally would leak test-period medians into
 training.
 """
 
+import json
 import os
 
+import joblib
+import matplotlib
 import numpy as np
 import pandas as pd
 from sklearn.impute import SimpleImputer
@@ -31,8 +42,36 @@ from sklearn.preprocessing import StandardScaler
 from . import config, features
 from .drift import DriftCorrector, walk_forward_splits
 
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
 TARGET = f"target_log_{config.FORECAST_HORIZON}"
 RIDGE_ALPHAS = np.logspace(-2, 4, 25)
+
+SPLITS_PATH = os.path.join(config.RESULTS_DIR, "folds.csv")
+MODELS_DIR = os.path.join(config.RESULTS_DIR, "models")
+PREDICTIONS_PATH = os.path.join(config.RESULTS_DIR, "predictions.csv")
+FOLD_RESULTS_PATH = os.path.join(config.RESULTS_DIR, "fold_results.csv")
+PER_KEYWORD_PATH = os.path.join(config.RESULTS_DIR, "per_keyword_error.csv")
+ERROR_PLOT_PATH = os.path.join(config.RESULTS_DIR, "error_distribution.png")
+
+
+# --- shared helpers --------------------------------------------------------
+def load_features() -> pd.DataFrame:
+    """Read the feature table and check it matches the declared registry."""
+    if not os.path.exists(config.FEATURES_PATH):
+        raise FileNotFoundError(
+            f"Feature table not found at '{config.FEATURES_PATH}'. "
+            "Run the feature engineering stage first."
+        )
+    df = pd.read_csv(config.FEATURES_PATH).dropna(subset=[TARGET])
+
+    report = features.check_registry(list(df.columns))
+    if any(report.values()):
+        raise ValueError(
+            "Feature registry does not match the feature table; see warnings above."
+        )
+    return df
 
 
 def build_ridge() -> object:
@@ -52,78 +91,118 @@ def build_ridge() -> object:
 def score(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     """Error metrics plus directional accuracy and the rate it must beat."""
     up = y_true > 0
-    base_rate = max(up.mean(), 1 - up.mean())
     return {
         "mae": mean_absolute_error(y_true, y_pred),
         "mse": mean_squared_error(y_true, y_pred),
         "r2": r2_score(y_true, y_pred),
         "dir_acc": ((y_pred > 0) == up).mean(),
-        "dir_base": base_rate,
+        "dir_base": max(up.mean(), 1 - up.mean()),
         "pos_share": up.mean(),
     }
 
 
-def evaluate(
-    df: pd.DataFrame,
-    feature_cols: list[str],
-    cutoffs: list[int] = None,
-    label: str = "ridge",
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Run walk-forward evaluation.
+# --- stage 2: split --------------------------------------------------------
+def split() -> None:
+    """Define the walk-forward folds and record their boundaries.
 
-    Returns:
-        (fold_results, predictions) — one row per fold, and every test-row
-        prediction with its keyword, so error can be aggregated per keyword.
+    Each fold trains on rows up to its cutoff and tests on a window beginning
+    one forecast horizon later, so that no training target overlaps the test
+    period.
     """
-    cutoffs = cutoffs or config.CUTOFFS
-    rows, preds = [], []
+    df = load_features()
+    os.makedirs(config.RESULTS_DIR, exist_ok=True)
 
+    rows = []
     for cut, train, test in walk_forward_splits(
-        df, cutoffs, horizon=config.FORECAST_HORIZON
+        df, config.CUTOFFS, horizon=config.FORECAST_HORIZON
     ):
-        drift = DriftCorrector(horizon=config.FORECAST_HORIZON).fit(train, TARGET)
-        y_train = drift.transform(train, TARGET).to_numpy()
-        y_test = drift.transform(test, TARGET).to_numpy()
-
-        model = build_ridge().fit(train[feature_cols], y_train)
-        y_pred = model.predict(test[feature_cols])
-
-        # Baselines. After drift correction the training mean sits near zero,
-        # so these two nearly coincide; both are kept because they answer
-        # different questions (no change vs. the average historical change).
-        persistence = np.zeros(len(y_test))
-        hist_mean = np.full(len(y_test), y_train.mean())
-
         rows.append({
-            "label": label,
             "cutoff": cut,
-            "n_features": len(feature_cols),
+            "train_year_max": int(train.year.max()),
+            "test_year_min": int(test.year.min()),
+            "test_year_max": int(test.year.max()),
             "n_train": len(train),
             "n_test": len(test),
-            **{f"model_{k}": v for k, v in score(y_test, y_pred).items()},
-            "persistence_mae": mean_absolute_error(y_test, persistence),
-            "hist_mean_mae": mean_absolute_error(y_test, hist_mean),
-            "alpha": model[-1].alpha_,
-            "drift_projected": drift.projected_drift_,
         })
+
+    folds = pd.DataFrame(rows)
+    folds.to_csv(SPLITS_PATH, index=False)
+    print(folds.to_string(index=False))
+    print(f"\nWrote {len(folds)} folds to '{SPLITS_PATH}'")
+
+
+# --- stage 3: train --------------------------------------------------------
+def train() -> None:
+    """Fit a drift corrector and a Ridge model on each fold's training rows.
+
+    Both are saved per fold, so that prediction can run without refitting and
+    the artefacts can be inspected.
+    """
+    if not os.path.exists(SPLITS_PATH):
+        raise FileNotFoundError(f"Folds not found at '{SPLITS_PATH}'. Run the split stage first.")
+
+    df = load_features()
+    feature_cols = features.all_features()
+    os.makedirs(MODELS_DIR, exist_ok=True)
+
+    for cut, train_df, _ in walk_forward_splits(
+        df, config.CUTOFFS, horizon=config.FORECAST_HORIZON
+    ):
+        drift = DriftCorrector(horizon=config.FORECAST_HORIZON).fit(train_df, TARGET)
+        y_train = drift.transform(train_df, TARGET).to_numpy()
+        model = build_ridge().fit(train_df[feature_cols], y_train)
+
+        joblib.dump(
+            {"model": model, "drift": drift, "train_mean": float(y_train.mean())},
+            os.path.join(MODELS_DIR, f"fold_{cut}.joblib"),
+        )
+        print(f"fold {cut}: fitted on {len(train_df)} rows, alpha {model[-1].alpha_:.1f}")
+
+    with open(os.path.join(MODELS_DIR, "features.json"), "w") as f:
+        json.dump(feature_cols, f, indent=2)
+    print(f"\nWrote {len(config.CUTOFFS)} models to '{MODELS_DIR}'")
+
+
+# --- stage 4: predict ------------------------------------------------------
+def predict() -> None:
+    """Apply each fold's fitted model to its test rows.
+
+    Baseline predictions are produced alongside the model's, so that the
+    results stage can compare them without refitting anything.
+    """
+    if not os.path.exists(MODELS_DIR):
+        raise FileNotFoundError(f"Models not found at '{MODELS_DIR}'. Run the train stage first.")
+
+    df = load_features()
+    with open(os.path.join(MODELS_DIR, "features.json")) as f:
+        feature_cols = json.load(f)
+
+    preds = []
+    for cut, _, test_df in walk_forward_splits(
+        df, config.CUTOFFS, horizon=config.FORECAST_HORIZON
+    ):
+        fitted = joblib.load(os.path.join(MODELS_DIR, f"fold_{cut}.joblib"))
+        drift, model = fitted["drift"], fitted["model"]
+
+        y_true = drift.transform(test_df, TARGET).to_numpy()
         preds.append(pd.DataFrame({
-            "label": label, "cutoff": cut,
-            "keyword": test["keyword"].to_numpy(),
-            "year": test["year"].to_numpy(),
-            "y_true": y_test, "y_pred": y_pred,
+            "cutoff": cut,
+            "keyword": test_df["keyword"].to_numpy(),
+            "year": test_df["year"].to_numpy(),
+            "y_true": y_true,
+            "y_pred": model.predict(test_df[feature_cols]),
+            # predict no change, and predict the average historical change
+            "y_persistence": 0.0,
+            "y_hist_mean": fitted["train_mean"],
         }))
+        print(f"fold {cut}: predicted {len(test_df)} rows")
 
-    fold_results = pd.DataFrame(rows)
-    fold_results["gain_vs_hist_mean_pct"] = (
-        100 * (fold_results.hist_mean_mae - fold_results.model_mae)
-        / fold_results.hist_mean_mae
-    )
-    fold_results["dir_lift_pp"] = 100 * (
-        fold_results.model_dir_acc - fold_results.model_dir_base
-    )
-    return fold_results, pd.concat(preds, ignore_index=True)
+    out = pd.concat(preds, ignore_index=True)
+    out.to_csv(PREDICTIONS_PATH, index=False)
+    print(f"\nWrote {len(out)} predictions to '{PREDICTIONS_PATH}'")
 
 
+# --- stage 5: results ------------------------------------------------------
 def per_keyword_error(preds: pd.DataFrame) -> pd.DataFrame:
     """Mean absolute error per keyword.
 
@@ -140,63 +219,73 @@ def per_keyword_error(preds: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def summarise(fold_results: pd.DataFrame) -> pd.DataFrame:
-    """Collapse folds to one row per condition, keeping the spread."""
-    return (
-        fold_results.groupby("label")
-        .agg(
-            folds=("cutoff", "count"),
-            n_features=("n_features", "first"),
-            mae=("model_mae", "mean"),
-            mae_sd=("model_mae", "std"),
-            hist_mean_mae=("hist_mean_mae", "mean"),
-            gain_pct=("gain_vs_hist_mean_pct", "mean"),
-            gain_sd=("gain_vs_hist_mean_pct", "std"),
-            dir_lift_pp=("dir_lift_pp", "mean"),
-            r2=("model_r2", "mean"),
-        )
-        .round(4)
-    )
+def plot_errors(preds: pd.DataFrame, path: str) -> None:
+    """Error distribution overall and by fold."""
+    err = preds.y_true - preds.y_pred
+
+    fig, ax = plt.subplots(1, 2, figsize=(11, 3.6))
+    err.hist(bins=80, ax=ax[0])
+    ax[0].axvline(0, color="k", lw=0.8)
+    ax[0].set_title("Prediction error")
+    ax[0].set_xlabel("actual minus predicted")
+
+    preds.assign(err=err).boxplot(column="err", by="cutoff", ax=ax[1])
+    ax[1].axhline(0, color="k", lw=0.8)
+    ax[1].set_title("Error by fold")
+    ax[1].set_xlabel("cutoff year")
+    ax[1].set_ylabel("actual minus predicted")
+    fig.suptitle("")
+
+    plt.tight_layout()
+    plt.savefig(path, dpi=150)
+    plt.close(fig)
 
 
-def run() -> None:
-    """Evaluate Ridge on the full feature set and write results to disk."""
-    if not os.path.exists(config.FEATURES_PATH):
+def results() -> None:
+    """Aggregate predictions into a results table and an error plot."""
+    if not os.path.exists(PREDICTIONS_PATH):
         raise FileNotFoundError(
-            f"Feature table not found at '{config.FEATURES_PATH}'. "
-            "Run the feature engineering stage first."
+            f"Predictions not found at '{PREDICTIONS_PATH}'. Run the predict stage first."
         )
+    preds = pd.read_csv(PREDICTIONS_PATH)
 
-    df = pd.read_csv(config.FEATURES_PATH).dropna(subset=[TARGET])
-    print(f"Loaded {len(df)} rows across {df['keyword'].nunique()} keywords.\n")
+    rows = []
+    for cut, g in preds.groupby("cutoff"):
+        rows.append({
+            "cutoff": cut,
+            "n_test": len(g),
+            **{f"model_{k}": v for k, v in score(g.y_true.to_numpy(), g.y_pred.to_numpy()).items()},
+            "persistence_mae": mean_absolute_error(g.y_true, g.y_persistence),
+            "hist_mean_mae": mean_absolute_error(g.y_true, g.y_hist_mean),
+        })
 
-    report = features.check_registry(list(df.columns))
-    if any(report.values()):
-        raise ValueError(
-            "Feature registry does not match the feature table; see warnings above."
-        )
-
-    feature_cols = features.all_features()
-    fold_results, preds = evaluate(df, feature_cols)
-
-    print("\nPer fold:")
-    print(
-        fold_results[[
-            "cutoff", "n_test", "hist_mean_mae", "model_mae",
-            "gain_vs_hist_mean_pct", "model_dir_acc", "model_dir_base", "alpha",
-        ]].round(4).to_string(index=False)
+    fold_results = pd.DataFrame(rows)
+    fold_results["gain_vs_hist_mean_pct"] = (
+        100 * (fold_results.hist_mean_mae - fold_results.model_mae)
+        / fold_results.hist_mean_mae
+    )
+    fold_results["dir_lift_pp"] = 100 * (
+        fold_results.model_dir_acc - fold_results.model_dir_base
     )
 
-    print("\nSummary:")
-    print(summarise(fold_results).to_string())
+    print("Per fold:")
+    print(fold_results[[
+        "cutoff", "n_test", "hist_mean_mae", "model_mae",
+        "gain_vs_hist_mean_pct", "model_dir_acc", "model_dir_base",
+    ]].round(4).to_string(index=False))
+
+    print("\nMean across folds:")
+    print(fold_results[[
+        "model_mae", "persistence_mae", "hist_mean_mae",
+        "gain_vs_hist_mean_pct", "dir_lift_pp", "model_r2",
+    ]].mean().round(4).to_string())
 
     by_keyword = per_keyword_error(preds)
     print(f"\nPer-keyword MAE: median {by_keyword.mae.median():.4f}, "
           f"worst {by_keyword.mae.max():.4f} ({by_keyword.index[0]}), "
           f"best {by_keyword.mae.min():.4f} ({by_keyword.index[-1]})")
 
-    os.makedirs(config.RESULTS_DIR, exist_ok=True)
-    fold_results.to_csv(os.path.join(config.RESULTS_DIR, "ridge_folds.csv"), index=False)
-    preds.to_csv(os.path.join(config.RESULTS_DIR, "ridge_predictions.csv"), index=False)
-    by_keyword.to_csv(os.path.join(config.RESULTS_DIR, "ridge_per_keyword.csv"))
-    print(f"\nWrote results to '{config.RESULTS_DIR}'")
+    fold_results.to_csv(FOLD_RESULTS_PATH, index=False)
+    by_keyword.to_csv(PER_KEYWORD_PATH)
+    plot_errors(preds, ERROR_PLOT_PATH)
+    print(f"\nWrote results table, per-keyword error and error plot to '{config.RESULTS_DIR}'")
