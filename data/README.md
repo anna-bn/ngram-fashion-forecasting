@@ -27,7 +27,7 @@ Fashion keywords generated per decade by an LLM.
 | `id` | int | Row number within the decade (1–40), assigned by the model |
 | `keyword` | str | The fashion term |
 
-**Source**: generated with `qwen/qwen3.8-27b` via the Groq API at
+**Source**: generated with `openai/gpt-oss-120b` via the Groq API at
 `temperature=0`, 40 keywords per decade across 12 decades (1900–2019). The
 prompt constrains terms to specific garments documented in the decade, limits
 length to 1–2 words for Ngram compatibility, and excludes generic umbrella
