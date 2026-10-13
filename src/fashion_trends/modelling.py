@@ -56,7 +56,7 @@ PER_KEYWORD_PATH = os.path.join(config.RESULTS_DIR, "per_keyword_error.csv")
 ERROR_PLOT_PATH = os.path.join(config.RESULTS_DIR, "error_distribution.png")
 
 
-# --- shared helpers --------------------------------------------------------
+# shared helpers
 def load_features() -> pd.DataFrame:
     """Read the feature table and check it matches the declared registry."""
     if not os.path.exists(config.FEATURES_PATH):
@@ -101,7 +101,7 @@ def score(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     }
 
 
-# --- stage 2: split --------------------------------------------------------
+# stage 2: split
 def split() -> None:
     """Define the walk-forward folds and record their boundaries.
 
@@ -131,7 +131,7 @@ def split() -> None:
     print(f"\nWrote {len(folds)} folds to '{SPLITS_PATH}'")
 
 
-# --- stage 3: train --------------------------------------------------------
+# stage 3: train
 def train() -> None:
     """Fit a drift corrector and a Ridge model on each fold's training rows.
 
@@ -163,7 +163,7 @@ def train() -> None:
     print(f"\nWrote {len(config.CUTOFFS)} models to '{MODELS_DIR}'")
 
 
-# --- stage 4: predict ------------------------------------------------------
+# stage 4: predict
 def predict() -> None:
     """Apply each fold's fitted model to its test rows.
 
@@ -202,7 +202,7 @@ def predict() -> None:
     print(f"\nWrote {len(out)} predictions to '{PREDICTIONS_PATH}'")
 
 
-# --- stage 5: results ------------------------------------------------------
+# stage 5: results
 def per_keyword_error(preds: pd.DataFrame) -> pd.DataFrame:
     """Mean absolute error per keyword.
 
