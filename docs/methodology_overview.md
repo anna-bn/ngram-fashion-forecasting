@@ -10,7 +10,7 @@
 ## Purpose of this document
 
 This Methodology Overview documents the implementation of the machine learning
-pipeline for this capstone and the reasoning behind each methodological choice.
+pipeline for this capstone project and the reasoning behind each methodological choice.
 It is written so that a reader with access to the source data can reproduce the
 results. It should be read alongside:
 
@@ -78,7 +78,7 @@ average, so a smoothed value at year *t* would incorporate values from *t+1*
 onward. Since the target is defined at *t+5*, smoothing would place future information inside the predictors.
 
 Collection ran once, with a 1.2 second delay between requests and up to three
-attempts per keyword. Of 269 keywords submitted, 261 returned usable series and
+attempts per keyword. Of 268 keywords submitted, 261 returned usable series and
 7 failed, producing 31,440 rows. Failures are recorded in
 `data/ngram_failed_keywords.csv` .
 
@@ -103,7 +103,7 @@ was validated, which §3.3 addresses.
 
 ### 3.3 Human validation of the keyword list
 
-Because the list is LLM output rather than a curated list, a stratified
+Because the list is LLM output, a stratified
 random sample of six terms per decade (72 rows, 61 distinct keywords, seed 42)
 was rated independently by three annotators: Jimin Lee, an independent fashion
 designer, Ana Lomidze, a fashion design graduate, and Tanya Naumova, a fashion
@@ -116,12 +116,7 @@ and whether it was a culturally notable trend in its assigned decade.
 | Unambiguous (3 raters) | 83.3% | Fleiss +0.190 (p = 0.005) | **+0.871, 95% CI [0.79, 0.95]** |
 | Culturally prominent (2 raters) | 69.4% | Cohen +0.340 (p < 0.001) | **+0.469, 95% CI [0.25, 0.69]** |
 
-Annotators judged terms unambiguous in roughly 92% of responses. When one
-category dominates like this, two raters answering at random would agree most of
-the time, and kappa corrects for that expected agreement. The correction is large
-enough here to pull kappa toward zero even though the raters genuinely agree,
-which is why Gwet’s AC1 is reported as the primary statistic and kappa alongside
-it for comparability. Computed in `scripts/annotation_agreement.R`.
+Annotators judged terms unambiguous in roughly 92% of responses. With one category dominating, kappa’s chance correction pulls the estimate toward zero even where raters genuinely agree, so Gwet’s AC1 is reported as the primary statistic and kappa alongside it for comparability. Computed in scripts/annotation_agreement.R.
 
 The ambiguity result validates the keyword list. Prominence agreement is weaker, but prominence was collected as a descriptive check rather than an inclusion filter, so it does not affect which terms enter the modelling sample.
 
@@ -143,7 +138,7 @@ Frequencies span 5.9 orders of magnitude, from 2.7e-11 to 2.3e-05. The interquar
 
 Between keyword variation is 2.3 times larger than within keyword variation. Features that encode level therefore carry more information about which term a row describes than about how that term is moving, while the target, being a ratio, is indifferent to level. This mismatch is examined in §7.3.
 
-Zeros account for 25.6% of observations. Of these, 46% are leading, meaning the term had not yet entered use, and 54% interspersed, meaning the term sits close to the corpus detection threshold.
+Finally, zeros account for 25.6% of observations. Of these, 46% are leading, meaning the term had not yet entered use, and 54% interspersed, meaning the term sits close to the corpus detection threshold.
 
 ---
 
@@ -176,7 +171,7 @@ same series: 12 pairs correlate above 0.99.  Attribution to a single column is t
 
 `NaN` denotes a quantity that cannot be computed from the available history, and is distinct from a frequency of zero. XGBoost handles missing values natively and receives the feature matrix unaltered. Ridge requires complete input, so median imputation is applied inside the cross-validation loop, with imputation values estimated from training rows alone. The median is used rather than the mean because several features are right-skewed.
 
-Missingness is concentrated in the long-window features. `autocorr_lag20`, which requires forty years of history, is undefined for 43.2% of rows. This constrains RQ3, since nearly half the sample cannot inform the cyclicality question. See Section 7 of `notebooks/EDA.ipynb`.
+Missingness is concentrated in the long-window features. `autocorr_lag20`, for example, requires forty years of history and is undefined for 43.2% of rows. This constrains RQ3, since nearly half the sample cannot inform the cyclicality question. See Section 7 of `notebooks/EDA.ipynb`.
 
 ### 4.4 Target
 
@@ -186,7 +181,7 @@ target_log_5 = log( frequency[t+5] / frequency[t] )
 
 The log ratio is symmetric in a way percentage change is not, which matters
 because the model is scored on absolute error in both directions. A percentage
-target is retained for interpretation and is never used for fitting. The distribution is sharply peaked with long thin tails, with an interquartile range of −0.193 to 0.385. 58.1% of observations are positive before correction.
+target is retained for interpretation and is never used for fitting. The distribution is sharply peaked with long thin tails, with an interquartile range of −0.193 to 0.385. 58.1% of observations are positive before the correction described in §5.2.
 
 ![Figure 3. Distribution of `target_log_5`, with counts on a linear and a logarithmic axis.](methodology_overview/image%201.png)
 
@@ -232,7 +227,7 @@ A 2005 cutoff was evaluated and excluded, since the shared component changes dir
 The mean five-year change across all keywords varies systematically over time.
 If changes were independent across terms, the yearly mean would vary with a
 standard deviation of approximately 0.053 given the number of keywords observed
-per year. The observed standard deviation is 0.146, roughly 2.8 times larger,
+per year. However, the observed standard deviation is 0.146, roughly 2.8 times larger,
 indicating a component shared across keywords rather than sampling variation.
 
 Part of that component is a property of the corpus rather than of fashion. Ten
