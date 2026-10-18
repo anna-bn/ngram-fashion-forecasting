@@ -330,6 +330,7 @@ Correlations between features and the target are near zero when computed across 
 - XGBoost hyperparameter tuning inside each fold, so that RQ2 compares two
 equally tuned models
 - RQ1 and RQ3 results on the current keyword set
+- Deciding whether to retain the 2,332 rows where a term reaches zero within the horizon, by encoding disappearance as a declared constant, or to keep the current exclusion
 
 ---
 
