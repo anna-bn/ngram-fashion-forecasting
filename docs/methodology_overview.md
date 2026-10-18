@@ -1,10 +1,9 @@
-# methodology_overview
-
 # Methodology Overview
 
-**Deliverable D3, Capstone PortfolioStudent:** Anna Busari Nasiru (u276920)
-**Supervisor:** dr. Javad Pourmostafa R. Sh.
-**Repository:** `[ADD GITLAB LINK]`**Date:** 17 Oct 2026
+**Deliverable D3, Capstone Portfolio Student:** Anna Busari Nasiru (u276920)<br>
+**Supervisor:** dr. Javad Pourmostafa R. Sh.<br>
+**Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/53f22177192e3043ec95424b71d184bbb9815d34/)<br>
+**Date:** 17 Oct 2026
 
 ---
 
@@ -15,11 +14,10 @@ pipeline for this capstone and the reasoning behind each methodological choice.
 It is written so that a reader with access to the source data can reproduce the
 results. It should be read alongside:
 
-- Literature Review: `[ADD LINK]`
-- Project Requirements: `[ADD LINK]`
-- Exploratory Data Analysis: [`notebooks/EDA.ipynb`](../notebooks/EDA.ipynb)
-- Data documentation: [`data/README.md`](../data/README.md)
-- Repository overview: [`README.md`](../README.md)
+- Literature Review: [`docs/literature_review.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/de3083ee492c2426ce03360f3f7c8e6dd7813315/docs/literature_review.md)
+- Exploratory Data Analysis: [`notebooks/EDA.ipynb`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/53f22177192e3043ec95424b71d184bbb9815d34/notebooks/EDA.ipynb)
+- Data documentation: [`data/README.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/53f22177192e3043ec95424b71d184bbb9815d34/data/README.md)
+- Repository overview: [`README.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/53f22177192e3043ec95424b71d184bbb9815d34/README.md)
 
 ---
 
@@ -151,7 +149,7 @@ Zeros account for 25.6% of observations. Of these, 46% are leading, meaning the 
 
 ## 4. Preprocessing and feature engineering
 
-### 4.1 Handling zeros
+### 4.1 Base transformation
 
 All features are computed on `log1p(frequency)`, which handles zeros safely since `log` is undefined at zero. Because every frequency falls far below 1, the transform leaves the values substantially unchanged, correlating with the untransformed series above 0.9999. 
 
@@ -266,11 +264,11 @@ regardless of absolute error.
 
 | Model | Rationale |
 | --- | --- |
-| Ridge regression | Linear comparison. Regularisation is required because the engineered features are near-collinear by construction. |
+| Ridge regression | Linear baseline. Regularisation is required because the engineered features are near-collinear by construction. |
 | XGBoost | Strong on structured tabular data and handles `NaN` natively, avoiding imputation of long-window features. |
 
 Ridge tunes `alpha` over a 25-point logarithmic grid inside each training fold
-via `RidgeCV`. XGBoost is fitted with `reg:absoluteerror` so the training objective matches the reporting metric. `[XGBoost has not been implemented yet.]`
+via `RidgeCV`. `[XGBoost has not been implemented yet.]`
 
 ### 6.2 Metrics
 
@@ -329,7 +327,7 @@ Pooled correlations between features and the target are near zero for every
 feature. Within-keyword correlations, computed per keyword and then averaged,
 reach −0.29 for `sig_t` and are above 0.2 in 138 of 209 keywords. The
 relationship is therefore present in most terms but invisible when they are
-pooled, since the baseline differences documented in §3.5 dominate the
+pooled, since the baseline differences documented in §3.4 dominate the
 comparison.
 
 Binning `sig_t` into deciles shows the direction: the mean target falls from 0.73
@@ -357,23 +355,4 @@ Groq API key is required. The generated data is not committed, so a reviewer
 cloning the repository regenerates the keyword list rather than reproducing the
 one used here. 
 
-Two limitations are worth stating directly. The keyword list is not reproducible. Generation depends on a hosted model that may change, which is what occurred in this case: the same model and settings produced a different output on a later run, as described in §3.2.
-
----
-
-## References
-
-`[ADD full citations]`
-
-- Abrahamson, E., & Fairchild, G. (1999). Management fashion: Lifecycles,
-triggers, and collective learning processes. *Administrative Science
-Quarterly*, 44(4), 708–740.
-- Kapoor, S., & Narayanan, A. (2022). Leakage and the reproducibility crisis in
-ML-based science. arXiv:2207.07048.
-- Kumar, N., & Sahu, M. (2010). The evolution of marketing history: a peek
-through Google Ngram Viewer. *Asian Journal of Management Research*, 1, 415–426.
-- Madsen, D. Ø., & Slåtten, K. (2022). The possibilities and limitations of using
-Google Books Ngram Viewer in research on management fashions. *Societies*,
-12(6), 171.
-- Pechenick, E. A., Danforth, C. M., & Dodds, P. S. (2015). Characterizing the
-Google Books corpus. *PLOS ONE*, 10(10).
+One limitations worth noting is that the keyword list is not 100% reproducible. Generation depends on a hosted model that may change, which is what occurred in this case: the same model and settings produced a different output on a later run, as described in §3.2.
