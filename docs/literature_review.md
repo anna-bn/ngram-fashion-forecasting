@@ -5,14 +5,14 @@ longitudinal Google Books corpus frequency signals**
 
 Anna Aioola Busari Nasiru
 
-Student number: 2161613
-Data Science in Society
-Department of Cognitive Science and Artificial Intelligence
-Tilburg University
-880509-M-12, Final Project / Data Science in Action
-Dr. Javad Pourmostafa R. Sh.
-29 Sept 2026
-869 words
+Student number: 2161613<br>
+Data Science in Society<br>
+Department of Cognitive Science and Artificial Intelligence<br>
+Tilburg University<br>
+880509-M-12, Final Project / Data Science in Action<br>
+Dr. Javad Pourmostafa R. Sh.<br>
+29 Sept 2026<br>
+869 words<br>
 
 ---
 
