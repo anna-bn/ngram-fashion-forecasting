@@ -323,17 +323,7 @@ Substituting a robust loss and restricting the feature set to shorter lookbacks 
 
 ### 7.3 Pooled versus within-keyword structure
 
-Pooled correlations between features and the target are near zero for every
-feature. Within-keyword correlations, computed per keyword and then averaged,
-reach −0.29 for `sig_t` and are above 0.2 in 138 of 209 keywords. The
-relationship is therefore present in most terms but invisible when they are
-pooled, since the baseline differences documented in §3.4 dominate the
-comparison.
-
-Binning `sig_t` into deciles shows the direction: the mean target falls from 0.73
-in the lowest decile toward zero in the highest, and the standard deviation falls
-with it. Terms at low frequency are both more likely to rise and far more
-variable, while terms at high frequency barely move.
+Correlations between features and the target are near zero when computed across all keywords at once. Computed within each keyword and then averaged, they reach −0.29 for sig_t and exceed 0.2 in 138 of 209 keywords. The relationship is therefore present in most terms but disappears when they are pooled, because the baseline differences described in §3.4 dominate.
 
 ### 7.4 Comparison model
 
