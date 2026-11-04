@@ -29,7 +29,10 @@ export GROQ_API_KEY="your-key-here"
 make keywords    # stage 1: generate fashion keywords with an LLM
 make scrape      # stage 2: scrape Google Books Ngram frequencies
 make features    # stage 3: build the modelling table
-make models      # stage 4: fit and evaluate (Ridge; XGBoost pending)
+make split       # stage 4: define the walk-forward folds
+make train       # stage 5: fit the baseline model on each fold
+make predict     # stage 6: predict on each fold's test rows
+make results     # stage 7: results table and error plot
 ```
 
 Each stage skips work whose output already exists, so re-running is safe. 
@@ -45,6 +48,19 @@ targets.
 make test         # run the test suite
 make clean-cache  # remove __pycache__ and .pytest_cache
 ```
+
+## Tests
+
+`make test` runs the suite in [`tests/test_pipeline.py`](tests/test_pipeline.py),
+which checks the properties the methodology depends on:
+
+- the target is the correct log ratio, and is undefined rather than infinite when
+  a term is absent at either end of the horizon
+- features are unaffected by values after year *t*, so no future information
+  enters them
+- walk-forward splits keep every training target out of the test window
+- the drift correction is estimated from training rows only
+- the declared feature registry matches the engineered features
 
 ## Repository structure
 

@@ -6,10 +6,10 @@ all: results
 keywords:
 	PYTHONPATH=src python scripts/generate_keywords.py
 
-scrape: keywords
+scrape:
 	PYTHONPATH=src python scripts/scrape_ngrams.py
 
-features: scrape
+features:
 	PYTHONPATH=src python scripts/build_features.py
 
 split: features
