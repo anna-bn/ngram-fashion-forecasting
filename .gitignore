@@ -1,8 +1,9 @@
-# Data stays out of git. What goes in instead is data/README.md, which
-# should describe where the data came from and how to get it, 
-# and a script that fetches it.
+# Raw input data is committed so that `make all` runs without an API key.
+# Everything the pipeline derives from it stays out and is rebuilt.
 data/*
 !data/README.md
+!data/keywords_raw_1900_2019.csv
+!data/raw_ngram_frequencies.csv
 
 # Block things your code produces. It can be made again (reproducibility!).
 results/*
@@ -22,17 +23,17 @@ __pycache__/
 .DS_Store
 
 # Block your PRIVATE key, in case it ever lands here by accident.
-# The .pub half is committed on purpose. See next step.
+# The .pub half is committed on purpose.
 id_rsa
 id_ed25519
 *.pem
-!keys/*.pubdata/
-.venv/
-keys/
+!keys/*.pub
 
+# R
 .RData
 .Rhistory
 .Rproj.user/
 
+# RMD course exercise outputs
 rmd/data/
 rmd/logs/
