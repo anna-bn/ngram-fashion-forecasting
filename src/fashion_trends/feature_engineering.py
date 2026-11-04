@@ -9,12 +9,15 @@ this natively; Ridge requires imputation, applied inside a fitted pipeline so
 that it is fitted per fold.
 """
 
+import logging
 import os
 
 import numpy as np
 import pandas as pd
 
 from . import config
+
+logger = logging.getLogger(__name__)
 
 # Rolling OLS slope
 
@@ -176,12 +179,12 @@ def filter_modelling_rows(
     df = df[support >= min_rows_per_keyword].copy().reset_index(drop=True)
     n_after_support = len(df)
 
-    print(f"Rows before filtering:            {n_start}")
-    print(f"  dropped, undefined target:      {n_start - n_after_target}")
-    print(f"  dropped, below noise floor:     {n_after_target - n_after_floor}")
-    print(f"  dropped, sparse keywords:       {n_after_floor - n_after_support}")
-    print(f"Rows in modelling table:          {n_after_support}")
-    print(f"Keywords in modelling table:      {df['keyword'].nunique()}")
+    logger.info(f"Rows before filtering:            {n_start}")
+    logger.info(f"  dropped, undefined target:      {n_start - n_after_target}")
+    logger.info(f"  dropped, below noise floor:     {n_after_target - n_after_floor}")
+    logger.info(f"  dropped, sparse keywords:       {n_after_floor - n_after_support}")
+    logger.info(f"Rows in modelling table:          {n_after_support}")
+    logger.info(f"Keywords in modelling table:      {df['keyword'].nunique()}")
     return df
 
 
@@ -196,22 +199,25 @@ def run() -> None:
         )
 
     if os.path.exists(config.FEATURES_PATH):
-        print(
-            f"Feature table already exists at '{config.FEATURES_PATH}' — "
-            "delete it first if you want to rebuild."
+        logger.info(
+            f"Feature table already exists at '{config.FEATURES_PATH}'. "
+            "Delete it first if you want to rebuild."
         )
         return
 
-    print(f"Loading '{config.NGRAM_RAW_PATH}'...")
+    logger.info(f"Loading '{config.NGRAM_RAW_PATH}'")
     df_raw = pd.read_csv(config.NGRAM_RAW_PATH)
-    print(f"Loaded {len(df_raw)} rows across {df_raw['keyword'].nunique()} keywords.")
+    n_blank = int(df_raw["keyword"].isna().sum())
+    if n_blank:
+        logger.warning(f"Dropping {n_blank} rows with a blank keyword.")
+        df_raw = df_raw.dropna(subset=["keyword"])
+    logger.info(f"Loaded {len(df_raw)} rows across {df_raw['keyword'].nunique()} keywords.")
 
     df_features = build_feature_table(df_raw)
     df_model = filter_modelling_rows(df_features)
 
     df_model.to_csv(config.FEATURES_PATH, index=False)
-    print(f"\nSaved feature table to '{config.FEATURES_PATH}'")
+    logger.info(f"Saved feature table to '{config.FEATURES_PATH}'")
 
     target_col = f"target_log_{config.FORECAST_HORIZON}"
-    print(f"\n{target_col} distribution:")
-    print(df_model[target_col].describe().round(4))
+    logger.info(f"{target_col} distribution:\n{df_model[target_col].describe().round(4)}")

@@ -8,7 +8,8 @@ Usage:
     python scripts/scrape_ngrams.py
 """
 
-from fashion_trends import ngram_scraping
+from fashion_trends import ngram_scraping, setup_logging
 
 if __name__ == "__main__":
+    setup_logging()
     ngram_scraping.run()

@@ -27,10 +27,10 @@ training.
 """
 
 import json
+import logging
 import os
 
 import joblib
-import matplotlib
 import numpy as np
 import pandas as pd
 from sklearn.impute import SimpleImputer
@@ -42,8 +42,7 @@ from sklearn.preprocessing import StandardScaler
 from . import config, features
 from .drift import DriftCorrector, walk_forward_splits
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+logger = logging.getLogger(__name__)
 
 TARGET = f"target_log_{config.FORECAST_HORIZON}"
 RIDGE_ALPHAS = np.logspace(-2, 4, 25)
@@ -127,8 +126,8 @@ def split() -> None:
 
     folds = pd.DataFrame(rows)
     folds.to_csv(SPLITS_PATH, index=False)
-    print(folds.to_string(index=False))
-    print(f"\nWrote {len(folds)} folds to '{SPLITS_PATH}'")
+    logger.info(f"Folds:\n{folds.to_string(index=False)}")
+    logger.info(f"Wrote {len(folds)} folds to '{SPLITS_PATH}'")
 
 
 # stage 3: train
@@ -156,11 +155,11 @@ def train() -> None:
             {"model": model, "drift": drift, "train_mean": float(y_train.mean())},
             os.path.join(MODELS_DIR, f"fold_{cut}.joblib"),
         )
-        print(f"fold {cut}: fitted on {len(train_df)} rows, alpha {model[-1].alpha_:.1f}")
+        logger.info(f"Fold {cut}: fitted on {len(train_df)} rows, alpha {model[-1].alpha_:.1f}")
 
     with open(os.path.join(MODELS_DIR, "features.json"), "w") as f:
         json.dump(feature_cols, f, indent=2)
-    print(f"\nWrote {len(config.CUTOFFS)} models to '{MODELS_DIR}'")
+    logger.info(f"Wrote {len(config.CUTOFFS)} models to '{MODELS_DIR}'")
 
 
 # stage 4: predict
@@ -195,11 +194,11 @@ def predict() -> None:
             "y_persistence": 0.0,
             "y_hist_mean": fitted["train_mean"],
         }))
-        print(f"fold {cut}: predicted {len(test_df)} rows")
+        logger.info(f"Fold {cut}: predicted {len(test_df)} rows")
 
     out = pd.concat(preds, ignore_index=True)
     out.to_csv(PREDICTIONS_PATH, index=False)
-    print(f"\nWrote {len(out)} predictions to '{PREDICTIONS_PATH}'")
+    logger.info(f"Wrote {len(out)} predictions to '{PREDICTIONS_PATH}'")
 
 
 # stage 5: results
@@ -221,6 +220,13 @@ def per_keyword_error(preds: pd.DataFrame) -> pd.DataFrame:
 
 def plot_errors(preds: pd.DataFrame, path: str) -> None:
     """Error distribution overall and by fold."""
+    # Imported here rather than at module level, so that the split, train and
+    # predict stages do not depend on a plotting library.
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     err = preds.y_true - preds.y_pred
 
     fig, ax = plt.subplots(1, 2, figsize=(11, 3.6))
@@ -268,24 +274,26 @@ def results() -> None:
         fold_results.model_dir_acc - fold_results.model_dir_base
     )
 
-    print("Per fold:")
-    print(fold_results[[
+    per_fold = fold_results[[
         "cutoff", "n_test", "hist_mean_mae", "model_mae",
         "gain_vs_hist_mean_pct", "model_dir_acc", "model_dir_base",
-    ]].round(4).to_string(index=False))
+    ]].round(4).to_string(index=False)
+    logger.info(f"Per fold:\n{per_fold}")
 
-    print("\nMean across folds:")
-    print(fold_results[[
+    means = fold_results[[
         "model_mae", "persistence_mae", "hist_mean_mae",
         "gain_vs_hist_mean_pct", "dir_lift_pp", "model_r2",
-    ]].mean().round(4).to_string())
+    ]].mean().round(4).to_string()
+    logger.info(f"Mean across folds:\n{means}")
 
     by_keyword = per_keyword_error(preds)
-    print(f"\nPer-keyword MAE: median {by_keyword.mae.median():.4f}, "
-          f"worst {by_keyword.mae.max():.4f} ({by_keyword.index[0]}), "
-          f"best {by_keyword.mae.min():.4f} ({by_keyword.index[-1]})")
+    logger.info(
+        f"Per-keyword MAE: median {by_keyword.mae.median():.4f}, "
+        f"worst {by_keyword.mae.max():.4f} ({by_keyword.index[0]}), "
+        f"best {by_keyword.mae.min():.4f} ({by_keyword.index[-1]})"
+    )
 
     fold_results.to_csv(FOLD_RESULTS_PATH, index=False)
     by_keyword.to_csv(PER_KEYWORD_PATH)
     plot_errors(preds, ERROR_PLOT_PATH)
-    print(f"\nWrote results table, per-keyword error and error plot to '{config.RESULTS_DIR}'")
+    logger.info(f"Wrote results table, per-keyword error and error plot to '{config.RESULTS_DIR}'")

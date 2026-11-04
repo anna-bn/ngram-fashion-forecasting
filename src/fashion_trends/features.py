@@ -12,7 +12,10 @@ These are marked math.inf, so that a window condition excludes them instead of
 letting them through with access to the full series.
 """
 
+import logging
 import math
+
+logger = logging.getLogger(__name__)
 
 # Conceptual groups
 GROUPS: dict[str, list[str]] = {
@@ -177,7 +180,7 @@ def check_registry(df_columns: list[str]) -> dict[str, list[str]]:
     }
     for key, items in report.items():
         if items:
-            print(f"WARNING [{key}]: {items}")
+            logger.warning(f"[{key}]: {items}")
     if not any(report.values()):
-        print(f"Registry OK: {len(declared)} features across {len(GROUPS)} groups.")
+        logger.info(f"Registry OK: {len(declared)} features across {len(GROUPS)} groups.")
     return report

@@ -3,6 +3,7 @@ and draws a stratified sample for human annotation.
 """
 
 import io
+import logging
 import os
 import re
 import time
@@ -11,6 +12,8 @@ import pandas as pd
 from groq import Groq
 
 from . import config
+
+logger = logging.getLogger(__name__)
 
 
 def get_groq_client() -> Groq:
@@ -87,6 +90,7 @@ Rules:
     # Read CSV into DataFrame
     df = pd.read_csv(io.StringIO(cleaned_csv), names=["id", "category", "keyword"], header=None, on_bad_lines="skip")
     df = df[df["id"].astype(str).str.lower() != "id"] # Drops the header if the model does include it
+    df = df.dropna(subset=["keyword"])
 
     return df[["id", "keyword"]]
 
@@ -104,7 +108,7 @@ def generate_all_decades(
         decade_end = decade_start + (step - 1)
         decade_label = f"{decade_start}-{decade_end}"
 
-        print(f"Generating {decade_label}...")
+        logger.info(f"Generating {decade_label}")
 
         df_decade = generate_fashion_keywords(client, decade_start, decade_end)
         df_decade.insert(0, "decade", decade_label)
@@ -147,18 +151,17 @@ def run() -> None:
     os.makedirs(config.DATA_DIR, exist_ok=True)
 
     if os.path.exists(config.RAW_KEYWORDS_PATH):
-        print(f"Skipping generation: Found existing raw keywords file at '{config.RAW_KEYWORDS_PATH}'.")
+        logger.info(f"Skipping generation: found existing raw keywords file at '{config.RAW_KEYWORDS_PATH}'.")
         raw_df = pd.read_csv(config.RAW_KEYWORDS_PATH)
     else:
         client = get_groq_client()
         raw_df = generate_all_decades(client)
         raw_df.to_csv(config.RAW_KEYWORDS_PATH, index=False)
-        print(f"Saved {raw_df.shape[0]} rows to '{config.RAW_KEYWORDS_PATH}'")
+        logger.info(f"Saved {raw_df.shape[0]} rows to '{config.RAW_KEYWORDS_PATH}'")
 
     if os.path.exists(config.ANNOTATION_SHEET_PATH):
-        print(
-            f"Annotation sheet already exists at '{config.ANNOTATION_SHEET_PATH}'.")
+        logger.info(f"Annotation sheet already exists at '{config.ANNOTATION_SHEET_PATH}'.")
     else:
         validation_sheet = build_annotation_sample(raw_df)
         validation_sheet.to_csv(config.ANNOTATION_SHEET_PATH, index=False)
-        print(f"Exported {len(validation_sheet)} items to '{config.ANNOTATION_SHEET_PATH}'")
+        logger.info(f"Exported {len(validation_sheet)} items to '{config.ANNOTATION_SHEET_PATH}'")

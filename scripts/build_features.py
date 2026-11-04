@@ -7,7 +7,8 @@ Usage:
     python scripts/build_features.py
 """
 
-from fashion_trends import feature_engineering
+from fashion_trends import feature_engineering, setup_logging
 
 if __name__ == "__main__":
+    setup_logging()
     feature_engineering.run()

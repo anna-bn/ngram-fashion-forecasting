@@ -9,7 +9,8 @@ Usage:
     python scripts/generate_keywords.py
 """
 
-from fashion_trends import keyword_generation
+from fashion_trends import keyword_generation, setup_logging
 
 if __name__ == "__main__":
+    setup_logging()
     keyword_generation.run()

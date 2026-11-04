@@ -5,6 +5,7 @@ been scraped. Keywords that fail are written to a separate file, not stored as
 zeros.
 """
 
+import logging
 import os
 import time
 from typing import Iterable
@@ -13,6 +14,11 @@ import pandas as pd
 import requests
 
 from . import config
+
+logger = logging.getLogger(__name__)
+
+# Progress is logged every this many keywords rather than for each one.
+PROGRESS_EVERY = 25
 
 
 def fetch_keyword_timeseries(
@@ -72,7 +78,10 @@ def fetch_keyword_timeseries(
             last_error = exc
             if attempt < max_retries - 1:
                 backoff = config.NGRAM_SLEEP_SECONDS * (2**attempt)
-                print(f"  retry {attempt + 1}/{max_retries - 1} for '{keyword}' "f"in {backoff:.1f}s ({exc})")
+                logger.warning(
+                    f"Retry {attempt + 1}/{max_retries - 1} for '{keyword}' "
+                    f"in {backoff:.1f}s ({exc})"
+                )
                 time.sleep(backoff)
 
     raise RuntimeError(f"Failed to fetch '{keyword}' after {max_retries} attempts") from last_error
@@ -84,7 +93,7 @@ def load_keywords(path: str = config.RAW_KEYWORDS_PATH) -> list[str]:
         raise FileNotFoundError(
             f"Keyword file not found at '{path}'. Run the keyword generation stage first."
         )
-    df = pd.read_csv(path)
+    df = pd.read_csv(path).dropna(subset=["keyword"])
     keywords = (
         df["keyword"].astype(str).str.strip().str.lower().drop_duplicates().tolist()
     )
@@ -101,16 +110,16 @@ def scrape_keywords(
 
     if os.path.exists(output_path):
         existing = pd.read_csv(output_path)
-        already_done = set(existing["keyword"].unique())
+        already_done = set(existing["keyword"].dropna().unique())
         remaining = [k for k in keywords if k not in already_done]
-        print(f"Resuming: {len(already_done)} already scraped, {len(remaining)} to go.")
+        logger.info(f"Resuming: {len(already_done)} already scraped, {len(remaining)} to go.")
     else:
         existing = pd.DataFrame(columns=["keyword", "year", "frequency"])
         remaining = keywords
-        print(f"Starting fresh: {len(remaining)} keywords to scrape.")
+        logger.info(f"Starting fresh: {len(remaining)} keywords to scrape.")
 
     if not remaining:
-        print("All keywords already scraped.")
+        logger.info("All keywords already scraped.")
         return existing
 
     session = requests.Session()
@@ -120,11 +129,12 @@ def scrape_keywords(
     failed: list[str] = []
 
     for idx, keyword in enumerate(remaining, start=1):
-        print(f"[{idx}/{len(remaining)}] {keyword}")
+        if idx % PROGRESS_EVERY == 0 or idx == len(remaining):
+            logger.info(f"[{idx}/{len(remaining)}] {keyword}")
         try:
             collected.extend(fetch_keyword_timeseries(keyword, session))
         except Exception as exc:
-            print(f"  FAILED: {exc}")
+            logger.warning(f"Failed '{keyword}': {exc}")
             failed.append(keyword)
 
         time.sleep(config.NGRAM_SLEEP_SECONDS)
@@ -134,10 +144,12 @@ def scrape_keywords(
 
     if failed:
         pd.DataFrame({"keyword": failed}).to_csv(failed_path, index=False)
-        print(f"\n{len(failed)} keyword(s) failed; written to '{failed_path}'")
-        print("Re-running will retry only the missing keywords.")
+        logger.warning(
+            f"{len(failed)} keyword(s) failed; written to '{failed_path}'. "
+            "Re-running will retry only the missing keywords."
+        )
 
-    print(f"\nCollected {len(df_ngrams)} rows across {df_ngrams['keyword'].nunique()} keywords.")
+    logger.info(f"Collected {len(df_ngrams)} rows across {df_ngrams['keyword'].nunique()} keywords.")
     return df_ngrams
 
 

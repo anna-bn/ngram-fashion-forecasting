@@ -5,7 +5,8 @@ Usage:
     python scripts/run_predict.py
 """
 
-from fashion_trends import modelling
+from fashion_trends import modelling, setup_logging
 
 if __name__ == "__main__":
+    setup_logging()
     modelling.predict()
