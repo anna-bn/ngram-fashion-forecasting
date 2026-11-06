@@ -35,16 +35,6 @@ clean-cache:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	find . -type d -name ".pytest_cache" -exec rm -rf {} +
 
-# RMD coursework
-prep: scripts/prep_data.sh
-	./$<
-
-api:
-	uvicorn deployment.api:app --reload --port 8000
-
-ui:
-	streamlit run deployment/app.py
-
 help:
 	@echo "make all         - Run the full pipeline through to results"
 	@echo "make keywords    - Generate fashion keywords (needs GROQ_API_KEY)"
@@ -54,11 +44,8 @@ help:
 	@echo "make train       - Fit the baseline model on each fold"
 	@echo "make predict     - Predict on each fold's test rows"
 	@echo "make results     - Results table and error plot"
-	@echo "make api         - Start the FastAPI service on port 8000"
-	@echo "make ui          - Start the Streamlit app"
 	@echo "make install     - Install the package and dev tools"
 	@echo "make test        - Run the test suite"
 	@echo "make clean-cache - Remove __pycache__ and .pytest_cache"
-	@echo "make prep        - Run data preparation"
 
-.PHONY: all keywords scrape features split train predict results api ui install test clean-cache prep help
+.PHONY: all keywords scrape features split train predict results install test clean-cache help

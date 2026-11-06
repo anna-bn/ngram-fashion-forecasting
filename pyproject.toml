@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fashion_trends"
 version = "0.1.0"
-description = "Reproducible modelling pipeline."
+description = "Forecasting fashion macro-trend trajectories from Google Books Ngram frequencies."
 authors = [{name = "Anna Busari Nasiru", email = "a.a.busarinasiru@tilburguniversity.edu"}]
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["pandas", "groq", "requests", "scikit-learn", "xgboost", "beautifulsoup4", "fastapi", "uvicorn", "matplotlib", "joblib", "streamlit"]
+dependencies = ["pandas", "numpy", "groq", "requests", "scikit-learn", "xgboost", "matplotlib", "joblib"]
 
 # Tools you need to develop this, but not to run it. Installed by `make install`
 # and in the Docker image; `pip install .` on its own skips them.
@@ -26,7 +26,7 @@ where = ["src"]
 # Only use your tests.
 testpaths = ["tests"]
 # So `pytest` finds src/ without installing the package first.
-pythonpath = ["."]
+pythonpath = ["src"]
 
 [tool.ruff]
 cache-dir = "/tmp/ruff_cache"

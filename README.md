@@ -16,14 +16,22 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 make install
 ```
 
-Keyword generation requires a Groq API key. Create one at
-<https://console.groq.com/keys> and set it in your shell:
+The keyword list and scraped frequencies are committed, so `make all` runs
+without an API key. Regenerating the keyword list with `make keywords` requires a
+Groq API key. Create one at <https://console.groq.com/keys> and set it in your
+shell:
 
 ```bash
 export GROQ_API_KEY="your-key-here"
 ```
 
 ## How to run
+
+```bash
+make all         # stages 3 to 7, from the committed data through to results
+```
+
+The stages can also be run individually:
 
 ```bash
 make keywords    # stage 1: generate fashion keywords with an LLM
@@ -35,12 +43,12 @@ make predict     # stage 6: predict on each fold's test rows
 make results     # stage 7: results table and error plot
 ```
 
-Each stage skips work whose output already exists, so re-running is safe. 
-`make features` prints the rows removed at each filtering step and writes 
-a table of 18,158 rows across 183 keywords. `make models` reports per-fold 
-error against the baseline and writes three files to `results/`. To force 
-a rebuild, delete the target file first, and run `make help` for all 
-targets.
+Keyword generation, scraping and feature engineering skip work whose output
+already exists, so re-running is safe. `make features` prints the rows removed at
+each filtering step and writes a table of 19,858 rows across 209 keywords.
+`make results` reports per-fold error against the baseline and writes the results
+table, per-keyword error and an error plot to `results/`. To force a rebuild,
+delete the target file first, and run `make help` for all targets.
 
 ## Development
 
@@ -65,14 +73,12 @@ which checks the properties the methodology depends on:
 ## Repository structure
 
 ```
-data/                   generated data (see data/README.md)
-deployment/             Streamlit app (RMD coursework)
-docs/                   annotation guidelines
+data/                   input data and documentation (see data/README.md)
+docs/                   literature review, methodology overview, annotation material
 keys/                   public SSH key
 notebooks/              exploratory data analysis
 reports/                weekly activity reports
 results/                model outputs
-rmd/                    reproducibility and model deployment coursework
 scripts/                CLI runners for each stage
 src/fashion_trends/     the pipeline package
 ├── config.py           settings and thresholds
@@ -124,7 +130,7 @@ course exercises. This made it uninformative and was the main reason my peer cou
 not review the repository fully. As a result my peer found no explanation of how to 
 obtain a Groq API key, which blocked the first stage entirely. The root `README.md` 
 has since been rewritten to address this while also explaining the project and the 
-pipeline. A second `README.md` was added to `data/` to explains what the data is, 
+pipeline. A second `README.md` was added to `data/` to explain what the data is, 
 and how it is organized.
 
 Furthermore, running `python scripts/generate_keywords.py` directly gave a

@@ -60,7 +60,7 @@ only the feature set or the model between conditions.
 | G | `fashion_trends/modelling.py` | `make predict` |
 | H | `fashion_trends/modelling.py` | `make results` |
 
-`make all` runs stages A through H in order. All thresholds are declared in
+`make all` runs from the committed input data through to results, without an API key. All thresholds are declared in
 `fashion_trends/config.py`, so every parameter referenced below is a named
 constant.
 
@@ -79,7 +79,8 @@ onward. Since the target is defined at *t+5*, smoothing would place future infor
 
 Collection ran once, with a 1.2 second delay between requests and up to three
 attempts per keyword. Of 268 keywords submitted, 261 returned usable series and
-7 failed, producing 31,440 rows. Failures are recorded in
+7 failed. The scraped file holds 31,440 rows; one keyword returned blank by the
+generation model is dropped during feature engineering, leaving 31,320. Failures are recorded in
 `data/ngram_failed_keywords.csv` .
 
 ### 3.2 Keyword generation
@@ -336,9 +337,8 @@ equally tuned models
 
 ## 8. Reproducibility and limitations
 
-`make all` runs the full chain from keyword generation through to results, so a
-Groq API key is required. The generated data is not committed, so a reviewer
-cloning the repository regenerates the keyword list rather than reproducing the
-one used here. 
+The keyword list and scraped frequencies are committed, so `make all` runs from
+the data used in this study through to the results table without an API key.
+Keyword generation and scraping remain available as separate targets.
 
-One limitations worth noting is that the keyword list is not 100% reproducible. Generation depends on a hosted model that may change, which is what occurred in this case: the same model and settings produced a different output on a later run, as described in §3.2.
+One limitation worth noting is that the keyword list is not 100% reproducible. Generation depends on a hosted model that may change, which is what occurred in this case: the same model and settings produced a different output on a later run, as described in §3.2.
