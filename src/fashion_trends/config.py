@@ -20,7 +20,7 @@ RANDOM_SEED = 42
 
 RAW_KEYWORDS_PATH = os.path.join(DATA_DIR, "keywords_raw_1900_2019.csv")
 ANNOTATION_SHEET_PATH = os.path.join(DATA_DIR, "annotation_sheet_template.csv")
-KEYWORD_MODEL_NAME = "openai/gpt-oss-120b"
+KEYWORD_MODEL_NAME = "qwen/qwen3.8-27b"
 START_YEAR = 1900
 END_YEAR_EXCLUSIVE = 2020
 DECADE_STEP = 10

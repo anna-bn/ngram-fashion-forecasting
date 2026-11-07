@@ -1,464 +1,475 @@
 decade,id,keyword
 1900-1909,1,tea gown
-1900-1909,2,shirtwaist
-1900-1909,3,walking suit
-1900-1909,4,sack coat
-1900-1909,5,spencer jacket
-1900-1909,6,pinafore dress
-1900-1909,7,day dress
-1900-1909,8,evening coat
-1900-1909,9,rain coat
-1900-1909,10,dust coat
-1900-1909,11,manteau
-1900-1909,12,sailor dress
-1900-1909,13,pleated skirt
-1900-1909,14,linen skirt
-1900-1909,15,silk skirt
-1900-1909,16,chiffon skirt
-1900-1909,17,gathered skirt
-1900-1909,18,Mary Jane
-1900-1909,19,button boot
-1900-1909,20,t-strap
-1900-1909,21,opera hat
-1900-1909,22,picture hat
-1900-1909,23,bicycle hat
-1900-1909,24,feathered veil
-1900-1909,25,parasol
-1900-1909,26,opera glove
-1900-1909,27,reticule
-1900-1909,28,sash belt
-1900-1909,29,lace collar
-1900-1909,30,embroidered shawl
-1900-1909,31,cashmere sweater
-1900-1909,32,knit cardigan
-1900-1909,33,satin slip
-1900-1909,34,S-bend corset
-1900-1909,35,chemise
-1900-1909,36,petticoat
-1900-1909,37,ankle boot
-1900-1909,38,sailor hat
-1900-1909,39,silk brocade
-1900-1909,40,velvet crepe
+1900-1909,2,evening gown
+1900-1909,3,hostess gown
+1900-1909,4,walking dress
+1900-1909,5,riding habit
+1900-1909,6,shirtwaist
+1900-1909,7,blouse
+1900-1909,8,chemise
+1900-1909,9,corset cover
+1900-1909,10,waistcoat
+1900-1909,11,pleated skirt
+1900-1909,12,full skirt
+1900-1909,13,walking skirt
+1900-1909,14,riding skirt
+1900-1909,15,petticoat
+1900-1909,16,dust coat
+1900-1909,17,walking suit
+1900-1909,18,riding habit
+1900-1909,19,opera cloak
+1900-1909,20,traveling coat
+1900-1909,21,corset
+1900-1909,22,chemise
+1900-1909,23,drawers
+1900-1909,24,stockings
+1900-1909,25,garter
+1900-1909,26,picture hat
+1900-1909,27,bonnet
+1900-1909,28,derby hat
+1900-1909,29,boater hat
+1900-1909,30,feather hat
+1900-1909,31,button boot
+1900-1909,32,oxford shoe
+1900-1909,33,slipper
+1900-1909,34,riding boot
+1900-1909,35,loafer
+1900-1909,36,handbag
+1900-1909,37,parasol
+1900-1909,38,handkerchief
+1900-1909,39,ribbon
+1900-1909,40,silk
 1910-1919,1,tea gown
-1910-1919,2,evening gown
-1910-1919,3,shirtwaist
-1910-1919,4,blouse
-1910-1919,5,cardigan
-1910-1919,6,trench coat
-1910-1919,7,dust coat
-1910-1919,8,walking suit
-1910-1919,9,hobble skirt
-1910-1919,10,pleated skirt
-1910-1919,11,linen skirt
-1910-1919,12,sailor blouse
-1910-1919,13,picture hat
-1910-1919,14,cloche
-1910-1919,15,opera hat
-1910-1919,16,Mary Jane shoe
-1910-1919,17,button boot
-1910-1919,18,ballet flat
-1910-1919,19,satin slippers
-1910-1919,20,brooch
-1910-1919,21,feather boa
-1910-1919,22,silk scarf
-1910-1919,23,parasol
-1910-1919,24,opera bag
-1910-1919,25,petticoat
-1910-1919,26,chemise
-1910-1919,27,corset
-1910-1919,28,bloomers
-1910-1919,29,camisole
-1910-1919,30,chiffon
-1910-1919,31,crepe
-1910-1919,32,batiste
-1910-1919,33,tweed
-1910-1919,34,velvet
-1910-1919,35,silk faille
-1910-1919,36,lace
-1910-1919,37,sequin
-1910-1919,38,sailor suit
-1910-1919,39,spats
-1910-1919,40,sash
-1920-1929,1,Flapper dress
-1920-1929,2,Sheath dress
-1920-1929,3,Drop-waist dress
-1920-1929,4,Beaded dress
-1920-1929,5,Evening gown
-1920-1929,6,Tea gown
-1920-1929,7,Pinafore dress
-1920-1929,8,Day dress
-1920-1929,9,Cloche hat
-1920-1929,10,Picture hat
-1920-1929,11,Feathered headband
-1920-1929,12,Feathered fascinator
-1920-1929,13,Silk scarf
-1920-1929,14,Pearl necklace
-1920-1929,15,Beaded clutch
-1920-1929,16,Opera gloves
-1920-1929,17,Lace gloves
-1920-1929,18,Fur stole
-1920-1929,19,Trench coat
-1920-1929,20,Mackintosh coat
-1920-1929,21,Walking suit
-1920-1929,22,Wool coat
-1920-1929,23,T-strap shoe
-1920-1929,24,Mary Jane shoe
-1920-1929,25,Button boot
-1920-1929,26,Slingback shoe
-1920-1929,27,Satin slippers
-1920-1929,28,Silk stockings
-1920-1929,29,Seamed stockings
-1920-1929,30,
+1910-1919,2,hostess gown
+1910-1919,3,evening gown
+1910-1919,4,day dress
+1910-1919,5,walking dress
+1910-1919,6,shirtwaist
+1910-1919,7,blouse
+1910-1919,8,chemise
+1910-1919,9,corset cover
+1910-1919,10,hobble skirt
+1910-1919,11,pleated skirt
+1910-1919,12,flared skirt
+1910-1919,13,drop waist
+1910-1919,14,dust coat
+1910-1919,15,walking suit
+1910-1919,16,riding habit
+1910-1919,17,opera cloak
+1910-1919,18,cape
+1910-1919,19,corset
+1910-1919,20,chemise
+1910-1919,21,drawers
+1910-1919,22,stockings
+1910-1919,23,picture hat
+1910-1919,24,boater hat
+1910-1919,25,derby hat
+1910-1919,26,bonnet
+1910-1919,27,headband
+1910-1919,28,button boot
+1910-1919,29,oxford shoe
+1910-1919,30,loafer
+1910-1919,31,slipper
+1910-1919,32,ankle boot
+1910-1919,33,handbag
+1910-1919,34,parasol
+1910-1919,35,scarf
+1910-1919,36,necktie
+1910-1919,37,glove
+1910-1919,38,linen
+1910-1919,39,silk
+1910-1919,40,wool
+1920-1929,1,flapper dress
+1920-1929,2,tea gown
+1920-1929,3,hostess gown
+1920-1929,4,cocktail dress
+1920-1929,5,evening gown
+1920-1929,6,shirtwaist
+1920-1929,7,blouse
+1920-1929,8,chemise
+1920-1929,9,vest
+1920-1929,10,cardigan
+1920-1929,11,drop waist skirt
+1920-1929,12,pleated skirt
+1920-1929,13,flared skirt
+1920-1929,14,skirt suit
+1920-1929,15,duffle coat
+1920-1929,16,cheviot coat
+1920-1929,17,wool coat
+1920-1929,18,leather jacket
+1920-1929,19,cape
+1920-1929,20,corset
+1920-1929,21,brassiere
+1920-1929,22,slip
+1920-1929,23,stockings
+1920-1929,24,chemise
+1920-1929,25,picture hat
+1920-1929,26,boater hat
+1920-1929,27,headband
+1920-1929,28,beret
+1920-1929,29,feather headband
+1920-1929,30,T-strap shoe
+1920-1929,31,loafer
+1920-1929,32,oxford shoe
+1920-1929,33,button boot
+1920-1929,34,slipper
+1920-1929,35,ankle boot
+1920-1929,36,pearl necklace
+1920-1929,37,beaded clutch
+1920-1929,38,scarf
+1920-1929,39,glove
+1920-1929,40,art deco fabric
 1930-1939,1,tea gown
-1930-1939,2,evening coat
-1930-1939,3,walking suit
-1930-1939,4,shirtwaist
-1930-1939,5,bias skirt
-1930-1939,6,sheath dress
-1930-1939,7,pencil skirt
-1930-1939,8,hobble skirt
-1930-1939,9,satin evening gown
-1930-1939,10,silk chemise
-1930-1939,11,fur stole
-1930-1939,12,mink coat
-1930-1939,13,cashmere sweater
-1930-1939,14,knit cardigan
-1930-1939,15,bolero jacket
-1930-1939,16,wrap coat
-1930-1939,17,trench coat
-1930-1939,18,raincoat
-1930-1939,19,cloche hat
-1930-1939,20,picture hat
-1930-1939,21,turban hat
-1930-1939,22,feather boa
-1930-1939,23,beaded necklace
-1930-1939,24,silk stocking
-1930-1939,25,ballet flat
-1930-1939,26,Mary Jane shoe
-1930-1939,27,t-strap shoe
-1930-1939,28,button boot
-1930-1939,29,satin slippers
-1930-1939,30,lace gloves
-1930-1939,31,beaded clutch
-1930-1939,32,brocade fabric
-1930-1939,33,chiffon scarf
-1930-1939,34,peplum top
-1930-1939,35,cowl sweater
-1930-1939,36,sailor blouse
-1930-1939,37,pleated skirt
-1930-1939,38,sequin gown
-1930-1939,39,tweed suit
-1930-1939,40,velvet evening gown
-1940-1949,1,utility dress
-1940-1949,2,ball gown
-1940-1949,3,tea gown
-1940-1949,4,day dress
-1940-1949,5,satin gown
+1930-1939,2,cocktail dress
+1930-1939,3,evening gown
+1930-1939,4,hostess gown
+1930-1939,5,shirtwaist
+1930-1939,6,blouse
+1930-1939,7,chemise
+1930-1939,8,vest
+1930-1939,9,pleated skirt
+1930-1939,10,slit skirt
+1930-1939,11,culotte
+1930-1939,12,skirt suit
+1930-1939,13,dust coat
+1930-1939,14,walking suit
+1930-1939,15,cape
+1930-1939,16,blazer
+1930-1939,17,poncho
+1930-1939,18,corset
+1930-1939,19,brassiere
+1930-1939,20,slip
+1930-1939,21,stocking
+1930-1939,22,picture hat
+1930-1939,23,beret
+1930-1939,24,boater
+1930-1939,25,headband
+1930-1939,26,veil
+1930-1939,27,button boot
+1930-1939,28,oxford shoe
+1930-1939,29,loafer
+1930-1939,30,sandal
+1930-1939,31,slipper
+1930-1939,32,mary jane
+1930-1939,33,scarf
+1930-1939,34,necklace
+1930-1939,35,bracelet
+1930-1939,36,earring
+1930-1939,37,handbag
+1930-1939,38,glove
+1930-1939,39,velvet
+1930-1939,40,sequin
+1940-1949,1,tea gown
+1940-1949,2,cocktail dress
+1940-1949,3,shift dress
+1940-1949,4,slip dress
+1940-1949,5,housecoat
 1940-1949,6,shirtwaist
-1940-1949,7,sleeveless blouse
-1940-1949,8,bolero jacket
-1940-1949,9,wrap top
-1940-1949,10,pencil skirt
+1940-1949,7,blouse
+1940-1949,8,peplum
+1940-1949,9,cardigan
+1940-1949,10,vest
 1940-1949,11,pleated skirt
-1940-1949,12,circle skirt
-1940-1949,13,bias-cut skirt
-1940-1949,14,wrap skirt
-1940-1949,15,flared skirt
-1940-1949,16,trench coat
-1940-1949,17,pea coat
-1940-1949,18,duffle coat
-1940-1949,19,mackintosh
-1940-1949,20,windbreaker
-1940-1949,21,silk slip
-1940-1949,22,training corset
-1940-1949,23,camisole
-1940-1949,24,nylon stockings
-1940-1949,25,cloche hat
-1940-1949,26,picture hat
-1940-1949,27,pillbox hat
-1940-1949,28,turban hat
+1940-1949,12,culottes
+1940-1949,13,skort
+1940-1949,14,apron skirt
+1940-1949,15,wrap skirt
+1940-1949,16,dust coat
+1940-1949,17,walking suit
+1940-1949,18,blazer
+1940-1949,19,cape
+1940-1949,20,poncho
+1940-1949,21,anorak
+1940-1949,22,corset
+1940-1949,23,brassiere
+1940-1949,24,girdle
+1940-1949,25,slip
+1940-1949,26,petticoat
+1940-1949,27,stockings
+1940-1949,28,picture hat
 1940-1949,29,beret
-1940-1949,30,Mary Jane shoe
-1940-1949,31,oxford shoe
-1940-1949,32,saddle shoe
-1940-1949,33,ballet flat
-1940-1949,34,T-strap shoe
-1940-1949,35,pearl necklace
-1940-1949,36,silk scarf
-1940-1949,37,brooch
-1940-1949,38,satchel bag
-1940-1949,39,parasol
-1940-1949,40,rayon
-1950-1959,1,Pencil skirt
-1950-1959,2,Circle skirt
-1950-1959,3,A-line skirt
-1950-1959,4,Full skirt
-1950-1959,5,Shirtwaist blouse
-1950-1959,6,Twinset
-1950-1959,7,Cardigan sweater
-1950-1959,8,Turtleneck sweater
-1950-1959,9,Bolero jacket
-1950-1959,10,Swing coat
-1950-1959,11,Trench coat
-1950-1959,12,Peacoat
-1950-1959,13,Pedal pushers
-1950-1959,14,Capri pants
-1950-1959,15,Halter dress
-1950-1959,16,Sheath dress
-1950-1959,17,Cocktail dress
-1950-1959,18,Evening gown
-1950-1959,19,Mary Jane shoe
-1950-1959,20,T-strap shoe
-1950-1959,21,Kitten heel
-1950-1959,22,Saddle shoe
-1950-1959,23,Ballet flat
-1950-1959,24,Platform shoe
-1950-1959,25,Pillbox hat
-1950-1959,26,Turban hat
-1950-1959,27,Wide-brim hat
-1950-1959,28,Boater hat
-1950-1959,29,Picture hat
-1950-1959,30,Pearl necklace
-1950-1959,31,Crystal brooch
-1950-1959,32,Satchel bag
-1950-1959,33,Clutch purse
-1950-1959,34,Silk scarf
-1950-1959,35,Underwire bra
-1950-1959,36,Girdle
-1950-1959,37,Petticoat
-1950-1959,38,Taffeta
-1950-1959,39,Crepe
-1950-1959,40,Madras
-1960-1969,1,shift dress
-1960-1969,2,A-line dress
-1960-1969,3,peplum dress
-1960-1969,4,balloon dress
-1960-1969,5,sheath dress
+1940-1949,30,boater
+1940-1949,31,headband
+1940-1949,32,veil
+1940-1949,33,button boot
+1940-1949,34,loafer
+1940-1949,35,sandal
+1940-1949,36,oxford
+1940-1949,37,slipper
+1940-1949,38,scarf
+1940-1949,39,handbag
+1940-1949,40,watch
+1950-1959,2,shirtwaist
+1950-1959,3,walking suit
+1950-1959,4,full skirt
+1950-1959,5,pleated skirt
+1950-1959,6,swing skirt
+1950-1959,7,culottes
+1950-1959,8,skort
+1950-1959,9,petticoat
+1950-1959,10,slip skirt
+1950-1959,11,wrap skirt
+1950-1959,12,dirndl skirt
+1950-1959,13,ball gown
+1950-1959,14,cocktail dress
+1950-1959,15,shift dress
+1950-1959,16,fit and flare
+1950-1959,17,mermaid dress
+1950-1959,18,princess line
+1950-1959,19,empire waist
+1950-1959,20,peplum
+1950-1959,21,beret
+1950-1959,22,headscarf
+1950-1959,23,veiling
+1950-1959,24,tiara
+1950-1959,25,diadem
+1950-1959,26,headband
+1950-1959,27,earrings
+1950-1959,28,necklace
+1950-1959,29,bracelet
+1950-1959,30,ring
+1950-1959,31,brooch
+1950-1959,32,clutch bag
+1950-1959,33,handbag
+1950-1959,34,purse
+1950-1959,35,umbrella
+1950-1959,36,sunglasses
+1950-1959,37,eyeglasses
+1950-1959,38,scarf
+1950-1959,39,shawl
+1950-1959,40,stole
+1960-1969,2,mini dress
+1960-1969,3,shift gown
+1960-1969,4,swing dress
+1960-1969,5,tea dress
 1960-1969,6,cocktail dress
-1960-1969,7,maxi dress
-1960-1969,8,empire dress
-1960-1969,9,tube top
-1960-1969,10,halter top
-1960-1969,11,peplum top
-1960-1969,12,turtleneck sweater
-1960-1969,13,knit cardigan
-1960-1969,14,polo shirt
-1960-1969,15,cowl neck top
-1960-1969,16,pencil skirt
-1960-1969,17,A-line skirt
-1960-1969,18,pleated skirt
-1960-1969,19,mini skirt
-1960-1969,20,bubble skirt
-1960-1969,21,tulip skirt
-1960-1969,22,circle skirt
-1960-1969,23,trench coat
-1960-1969,24,pea coat
-1960-1969,25,bolero jacket
-1960-1969,26,duster coat
-1960-1969,27,swing coat
-1960-1969,28,shearling jacket
-1960-1969,29,bralette
-1960-1969,30,bustier
-1960-1969,31,chemise
-1960-1969,32,padded bra
-1960-1969,33,pillbox hat
-1960-1969,34,beret
-1960-1969,35,wide-brim hat
-1960-1969,36,cloche hat
-1960-1969,37,kitten heel
-1960-1969,38,Mary Jane shoe
-1960-1969,39,peep toe shoe
-1960-1969,40,platform sandal
-1970-1979,1,maxi dress
-1970-1979,2,wrap dress
-1970-1979,3,peasant blouse
-1970-1979,4,halter top
-1970-1979,5,crochet top
-1970-1979,6,polyester shirt
-1970-1979,7,flared trousers
-1970-1979,8,bell-bottoms
-1970-1979,9,high-waisted jeans
-1970-1979,10,corduroy pants
-1970-1979,11,A-line skirt
-1970-1979,12,pleated skirt
-1970-1979,13,midi skirt
-1970-1979,14,wrap skirt
-1970-1979,15,denim skirt
-1970-1979,16,trench coat
-1970-1979,17,pea coat
-1970-1979,18,safari jacket
-1970-1979,19,faux-fur coat
-1970-1979,20,duster coat
-1970-1979,21,platform shoe
-1970-1979,22,wedge sandal
-1970-1979,23,ankle boot
-1970-1979,24,mules
-1970-1979,25,clogs
-1970-1979,26,t-strap shoe
-1970-1979,27,wide-brim hat
-1970-1979,28,floppy hat
-1970-1979,29,pillbox hat
-1970-1979,30,silk scarf
-1970-1979,31,beaded clutch
-1970-1979,32,leather belt
-1970-1979,33,fringe bag
-1970-1979,34,crochet cardigan
-1970-1979,35,knit sweater
-1970-1979,36,sequin top
-1970-1979,37,chiffon blouse
-1970-1979,38,polyester jumpsuit
-1970-1979,39,halter jumpsuit
-1970-1979,40,tweed blazer
-1980-1989,1,Power blazer
-1980-1989,2,Shoulder pad
-1980-1989,3,Pencil skirt
-1980-1989,4,A-line skirt
-1980-1989,5,Pleated skirt
-1980-1989,6,Mini skirt
-1980-1989,7,Tulle skirt
-1980-1989,8,Wrap dress
-1980-1989,9,Evening gown
-1980-1989,10,Sequin gown
-1980-1989,11,Peplum top
-1980-1989,12,Tube top
-1980-1989,13,Off-shoulder top
-1980-1989,14,Halter top
-1980-1989,15,Sweater vest
-1980-1989,16,Trench coat
-1980-1989,17,Leather jacket
-1980-1989,18,Bomber jacket
-1980-1989,19,Denim jacket
-1980-1989,20,Denim skirt
-1980-1989,21,Chain belt
-1980-1989,22,Wide belt
-1980-1989,23,Statement necklace
-1980-1989,24,Brooch
-1980-1989,25,Pearl earrings
-1980-1989,26,Ankle strap sandal
-1980-1989,27,Jelly shoes
-1980-1989,28,Pointed toe pump
-1980-1989,29,Stiletto heel
-1980-1989,30,Mary Jane shoe
-1980-1989,31,Platform sneaker
-1980-1989,32,Patent leather pump
-1980-1989,33,Fur stole
-1990-1999,1,Slip dress
-1990-1999,2,Babydoll dress
-1990-1999,3,Wrap dress
-1990-1999,4,Shirt dress
-1990-1999,5,Halter dress
-1990-1999,6,Bodycon dress
-1990-1999,7,Slip skirt
-1990-1999,8,Plaid skirt
-1990-1999,9,Pleated skirt
-1990-1999,10,Tulle skirt
-1990-1999,11,Mini skirt
-1990-1999,12,Cargo pants
-1990-1999,13,Low-rise jeans
-1990-1999,14,Bootcut jeans
-1990-1999,15,Flared jeans
-1990-1999,16,Denim jacket
-1990-1999,17,Bomber jacket
-1990-1999,18,Leather biker jacket
-1990-1999,19,Puffer coat
-1990-1999,20,Trench coat
-1990-1999,21,Pea coat
-1990-1999,22,Crop top
-1990-1999,23,Tube top
-1990-1999,24,Halter top
-1990-1999,25,Babydoll top
-1990-1999,26,Slip top
-1990-1999,27,Velvet blazer
-1990-1999,28,Platform sandal
-1990-1999,29,Chunky sneaker
-1990-1999,30,Combat boot
-1990-1999,31,Mary Jane shoe
-1990-1999,32,Kitten heel
-1990-1999,33,Stiletto heel
-1990-1999,34,Wedge heel
-1990-1999,35,Fanny pack
-1990-1999,36,Choker necklace
-1990-1999,37,Bucket hat
-1990-1999,38,Bandana
-1990-1999,39,Scrunchie
-1990-1999,40,Bandeau
-2000-2009,1,maxi dress
-2000-2009,2,shift dress
-2000-2009,3,wrap dress
-2000-2009,4,babydoll dress
-2000-2009,5,slip dress
-2000-2009,6,halter top
-2000-2009,7,tube top
-2000-2009,8,crop top
-2000-2009,9,peplum top
-2000-2009,10,off-the-shoulder top
-2000-2009,11,cami top
-2000-2009,12,mini skirt
-2000-2009,13,A-line skirt
-2000-2009,14,pleated skirt
-2000-2009,15,asymmetrical skirt
-2000-2009,16,tiered skirt
-2000-2009,17,low-rise jeans
-2000-2009,18,bootcut jeans
-2000-2009,19,skinny jeans
-2000-2009,20,cargo pants
-2000-2009,21,capri pants
-2000-2009,22,denim jacket
-2000-2009,23,leather jacket
-2000-2009,24,bomber jacket
-2000-2009,25,trench coat
-2000-2009,26,puffer coat
-2000-2009,27,platform sandals
-2000-2009,28,wedge sandals
-2000-2009,29,ankle boots
-2000-2009,30,combat boots
-2000-2009,31,stiletto heels
-2000-2009,32,kitten heels
-2000-2009,33,statement necklace
-2000-2009,34,choker necklace
-2000-2009,35,hoop earrings
-2000-2009,36,oversized sunglasses
-2000-2009,37,bucket hat
-2000-2009,38,beret
-2000-2009,39,push-up bra
-2000-2009,40,thong
-2010-2019,1,wrap dress
-2010-2019,2,slip dress
-2010-2019,3,peplum top
-2010-2019,4,off‑shoulder top
-2010-2019,5,crop top
-2010-2019,6,bomber jacket
-2010-2019,7,trench coat
-2010-2019,8,utility jacket
-2010-2019,9,puffer coat
-2010-2019,10,moto jacket
-2010-2019,11,denim jacket
-2010-2019,12,pleated skirt
-2010-2019,13,pencil skirt
-2010-2019,14,A-line skirt
-2010-2019,15,midi skirt
-2010-2019,16,wrap skirt
-2010-2019,17,tulle skirt
-2010-2019,18,ankle boot
-2010-2019,19,block heel
-2010-2019,20,platform sandal
-2010-2019,21,Mary Jane shoe
-2010-2019,22,pointed pump
-2010-2019,23,combat boot
-2010-2019,24,bucket bag
-2010-2019,25,crossbody bag
-2010-2019,26,tote bag
-2010-2019,27,statement necklace
-2010-2019,28,layered bracelet
-2010-2019,29,silk scarf
-2010-2019,30,beret
-2010-2019,31,floppy hat
-2010-2019,32,newsboy cap
-2010-2019,33,bralette
-2010-2019,34,seamless bra
-2010-2019,35,high‑waist brief
-2010-2019,36,boyshorts
-2010-2019,37,shapewear
-2010-2019,38,ribbed knit
-2010-2019,39,viscose jersey
-2010-2019,40,satin chiffon
+1960-1969,7,shift gown
+1960-1969,8,shift dress
+1960-1969,9,shift gown
+1960-1969,10,shift dress
+1960-1969,11,shift gown
+1960-1969,12,shift dress
+1960-1969,13,shift gown
+1960-1969,14,shift dress
+1960-1969,15,shift gown
+1960-1969,16,shift dress
+1960-1969,17,shift gown
+1960-1969,18,shift dress
+1960-1969,19,shift gown
+1960-1969,20,shift dress
+1960-1969,21,shift gown
+1960-1969,22,shift dress
+1960-1969,23,shift gown
+1960-1969,24,shift dress
+1960-1969,25,shift gown
+1960-1969,26,shift dress
+1960-1969,27,shift gown
+1960-1969,28,shift dress
+1960-1969,29,shift gown
+1960-1969,30,shift dress
+1960-1969,31,shift gown
+1960-1969,32,shift dress
+1960-1969,33,shift gown
+1960-1969,34,shift dress
+1960-1969,35,shift gown
+1960-1969,36,shift dress
+1960-1969,37,shift gown
+1960-1969,38,shift dress
+1960-1969,39,shift gown
+1960-1969,40,shift dress
+1970-1979,2,bohemian shirt
+1970-1979,3,denim shirt
+1970-1979,4,velvet shirt
+1970-1979,5,sequin top
+1970-1979,6,fringe top
+1970-1979,7,wrap top
+1970-1979,8,off-shoulder top
+1970-1979,9,halter top
+1970-1979,10,poncho
+1970-1979,11,kaftan
+1970-1979,12,smock
+1970-1979,13,peplum top
+1970-1979,14,button-down shirt
+1970-1979,15,striped shirt
+1970-1979,16,floral blouse
+1970-1979,17,embroidered blouse
+1970-1979,18,leather jacket
+1970-1979,19,denim jacket
+1970-1979,20,fringe jacket
+1970-1979,21,velvet jacket
+1970-1979,22,sequin jacket
+1970-1979,23,wrap coat
+1970-1979,24,poncho coat
+1970-1979,25,kaftan coat
+1970-1979,26,smock coat
+1970-1979,27,peplum coat
+1970-1979,28,button-down coat
+1970-1979,29,striped coat
+1970-1979,30,floral coat
+1970-1979,31,embroidered coat
+1970-1979,32,leather coat
+1970-1979,33,denim coat
+1970-1979,34,fringe coat
+1970-1979,35,velvet coat
+1970-1979,36,sequin coat
+1970-1979,37,wrap dress
+1970-1979,38,kaftan dress
+1970-1979,39,smock dress
+1970-1979,40,peplum dress
+1980-1989,2,off shoulder top
+1980-1989,3,shoulder pad blazer
+1980-1989,4,leg warmers
+1980-1989,5,windbreaker jacket
+1980-1989,6,leather jacket
+1980-1989,7,sequin top
+1980-1989,8,graphic tee
+1980-1989,9,slip dress
+1980-1989,10,wrap dress
+1980-1989,11,mini dress
+1980-1989,12,shift dress
+1980-1989,13,cocktail dress
+1980-1989,14,evening gown
+1980-1989,15,ball gown
+1980-1989,16,tea dress
+1980-1989,17,shirt dress
+1980-1989,18,kaftan
+1980-1989,19,poncho
+1980-1989,20,cardigan
+1980-1989,21,sweater
+1980-1989,22,turtleneck
+1980-1989,23,crew neck
+1980-1989,24,v neck
+1980-1989,25,halter top
+1980-1989,26,crop top
+1980-1989,27,peplum top
+1980-1989,28,smock
+1980-1989,29,smock dress
+1980-1989,30,smock top
+1980-1989,31,smock shirt
+1980-1989,32,smock blouse
+1980-1989,33,smock dress
+1980-1989,34,smock top
+1980-1989,35,smock shirt
+1980-1989,36,smock blouse
+1980-1989,37,smock dress
+1980-1989,38,smock top
+1980-1989,39,smock shirt
+1980-1989,40,smock blouse
+1990-1999,2,band tee
+1990-1999,3,boxy blazer
+1990-1999,4,denim jacket
+1990-1999,5,leather jacket
+1990-1999,6,plaid shirt
+1990-1999,7,ribbed tank
+1990-1999,8,off-shoulder top
+1990-1999,9,corset top
+1990-1999,10,sequin top
+1990-1999,11,mini skirt
+1990-1999,12,pleated skirt
+1990-1999,13,denim skirt
+1990-1999,14,wrap skirt
+1990-1999,15,slip skirt
+1990-1999,16,leather skirt
+1990-1999,17,metallic skirt
+1990-1999,18,asymmetric skirt
+1990-1999,19,culottes
+1990-1999,20,skort
+1990-1999,21,jeans
+1990-1999,22,slim jeans
+1990-1999,23,wide-leg pants
+1990-1999,24,parachute pants
+1990-1999,25,cargo pants
+1990-1999,26,leggings
+1990-1999,27,hot pants
+1990-1999,28,velour pants
+1990-1999,29,windbreaker
+1990-1999,30,leather trench
+1990-1999,31,faux fur coat
+1990-1999,32,denim coat
+1990-1999,33,quilted jacket
+1990-1999,34,poncho
+1990-1999,35,cape
+1990-1999,36,scrunchie
+1990-1999,37,clip-on earrings
+1990-1999,38,layered necklace
+1990-1999,39,wide belt
+1990-1999,40,mini bag
+2000-2009,2,pleated skirt
+2000-2009,3,denim skirt
+2000-2009,4,wrap skirt
+2000-2009,5,slip skirt
+2000-2009,6,culottes
+2000-2009,7,skort
+2000-2009,8,ball gown
+2000-2009,9,mermaid skirt
+2000-2009,10,flare skirt
+2000-2009,11,band tee
+2000-2009,12,halter top
+2000-2009,13,crop top
+2000-2009,14,peplum top
+2000-2009,15,button down
+2000-2009,16,blouse
+2000-2009,17,vest
+2000-2009,18,cardigan
+2000-2009,19,poncho
+2000-2009,20,tee shirt
+2000-2009,21,denim jacket
+2000-2009,22,leather jacket
+2000-2009,23,windbreaker
+2000-2009,24,blazer
+2000-2009,25,coat
+2000-2009,26,cape
+2000-2009,27,vest
+2000-2009,28,poncho
+2000-2009,29,anorak
+2000-2009,30,duffle coat
+2000-2009,31,parka
+2000-2009,32,cardigan
+2000-2009,33,blazer
+2000-2009,34,windbreaker
+2000-2009,35,leather jacket
+2000-2009,36,denim jacket
+2000-2009,37,blazer
+2000-2009,38,windbreaker
+2000-2009,39,leather jacket
+2000-2009,40,denim jacket
+2010-2019,1,pleated skirt
+2010-2019,2,denim skirt
+2010-2019,3,mini skirt
+2010-2019,4,wrap skirt
+2010-2019,5,asymmetric skirt
+2010-2019,6,culottes
+2010-2019,7,leather skirt
+2010-2019,8,denim shorts
+2010-2019,9,hot pants
+2010-2019,10,skort
+2010-2019,11,off-shoulder top
+2010-2019,12,peplum top
+2010-2019,13,crop top
+2010-2019,14,blouse
+2010-2019,15,tee shirt
+2010-2019,16,cardigan
+2010-2019,17,vest
+2010-2019,18,poncho
+2010-2019,19,kaftan
+2010-2019,20,smock
+2010-2019,21,denim jacket
+2010-2019,22,leather jacket
+2010-2019,23,blazer
+2010-2019,24,cardigan
+2010-2019,25,windbreaker
+2010-2019,26,poncho
+2010-2019,27,cape
+2010-2019,28,coat
+2010-2019,29,vest
+2010-2019,30,shacket
+2010-2019,31,ankle boot
+2010-2019,32,flat shoe
+2010-2019,33,sneaker
+2010-2019,34,loafer
+2010-2019,35,espadrille
+2010-2019,36,bootie
+2010-2019,37,flip flop
+2010-2019,38,high heel
+2010-2019,39,platform shoe
+2010-2019,40,mary jane

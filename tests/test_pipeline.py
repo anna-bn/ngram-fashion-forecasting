@@ -157,3 +157,24 @@ def test_registry_matches_engineered_features():
     df = engineer_keyword_features(make_series([1e-6] * 60))
     report = features.check_registry(list(df.columns))
     assert not report["in_groups_not_in_data"]
+
+
+# --- XGBoost tuning --------------------------------------------------------
+def test_inner_split_stays_inside_training_rows(panel):
+    """Tuning must only ever see rows from the outer training set."""
+    from fashion_trends.modelling import inner_split
+
+    for _, train, _ in walk_forward_splits(panel, config.CUTOFFS, horizon=HORIZON):
+        inner_train, inner_val = inner_split(train)
+        assert set(inner_train.index) <= set(train.index)
+        assert set(inner_val.index) <= set(train.index)
+
+
+def test_inner_split_respects_the_embargo(panel):
+    """No inner training target may land inside the inner validation window."""
+    from fashion_trends.modelling import inner_split
+
+    for _, train, _ in walk_forward_splits(panel, config.CUTOFFS, horizon=HORIZON):
+        inner_train, inner_val = inner_split(train)
+        assert len(inner_train) and len(inner_val)
+        assert (inner_train.year + HORIZON).max() < inner_val.year.min()
