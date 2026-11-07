@@ -31,7 +31,7 @@ pythonpath = ["src"]
 [tool.ruff]
 cache-dir = "/tmp/ruff_cache"
 line-length = 120
-exclude = [".venv", "data", "results", "notebooks", "overleaf-docker"]
+extend-exclude = [".venv", "data", "results", "notebooks", "overleaf-docker"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
