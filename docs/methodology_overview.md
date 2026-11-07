@@ -131,7 +131,7 @@ this is the first item of outstanding work in §7.5.
 
 Full exploratory analysis is in [`notebooks/EDA.ipynb`](../notebooks/EDA.ipynb). The findings that bear on methodological choices are summarised here.
 
-Frequencies span 5.9 orders of magnitude, from 2.7e-11 to 2.3e-05. The interquartile range spans a factor of 45, from 9.3e-10 to 4.2e-08, so the spread is not driven by a few outliers.
+Frequencies span 5.9 orders of magnitude, from 2.7e-11 to 2.3e-05. The interquartile range spans a factor of 44, from 9.2e-10 to 4.1e-08, so the spread is not driven by a few outliers.
 
 ![*Figure 2: Mean frequency per keyword, sorted. There is no natural grouping into common and rare terms.*](methodology_overview/image.png)
 
@@ -139,7 +139,7 @@ Frequencies span 5.9 orders of magnitude, from 2.7e-11 to 2.3e-05. The interquar
 
 Between keyword variation is 2.3 times larger than within keyword variation. Features that encode level therefore carry more information about which term a row describes than about how that term is moving, while the target, being a ratio, is indifferent to level. This mismatch is examined in §7.3.
 
-Finally, zeros account for 25.6% of observations. Of these, 46% are leading, meaning the term had not yet entered use, and 54% interspersed, meaning the term sits close to the corpus detection threshold.
+Finally, zeros account for 25.7% of observations. Of these, 46% are leading, meaning the term had not yet entered use, and 54% interspersed, meaning the term sits close to the corpus detection threshold.
 
 ---
 
@@ -228,7 +228,7 @@ A 2005 cutoff was evaluated and excluded, since the shared component changes dir
 The mean five-year change across all keywords varies systematically over time.
 If changes were independent across terms, the yearly mean would vary with a
 standard deviation of approximately 0.053 given the number of keywords observed
-per year. However, the observed standard deviation is 0.146, roughly 2.8 times larger,
+per year. However, the observed standard deviation is 0.146, roughly 2.7 times larger,
 indicating a component shared across keywords rather than sampling variation.
 
 Part of that component is a property of the corpus rather than of fashion. Ten

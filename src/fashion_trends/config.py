@@ -55,7 +55,8 @@ FORECAST_HORIZON = 5
 CYCLE_LENGTH = 20
 # Trailing window used to measure whether CYCLE_LENGTH periodicity is present
 CYCLE_AUTOCORR_WINDOW = 40
-# Rows below this are dropped because they are numerically unstable. See methods.
+# Minimum frequency at year t. Set to 0, so no rows are removed: thresholds of
+# 1e-9 and 1e-10 were evaluated and the excluded values could not be shown to be noise.
 NOISE_FLOOR = 0
 # Minimum labelled rows a keyword must contribute to enter the sample.
 MIN_ROWS_PER_KEYWORD = 40
