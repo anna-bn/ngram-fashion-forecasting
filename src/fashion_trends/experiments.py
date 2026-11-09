@@ -33,6 +33,11 @@ logger = logging.getLogger(__name__)
 OUT_DIR = os.path.join(config.RESULTS_DIR, "experiments")
 WINDOWS = [5, 10, 15, 20, 40]
 
+# RQ3 ablation: single features removed on their own, in addition to whole
+# groups. autocorr_lag20 is the feature that most directly encodes a 20-year
+# cycle, so its contribution is isolated from the rest of its group.
+SINGLE_FEATURE_ABLATIONS = ["autocorr_lag20"]
+
 # RQ3 presence test
 MIN_NONZERO_SHARE = 0.9   # keywords with values in at least this share of years
 HIGHPASS_WINDOW = 41      # centred rolling mean removed to strip long-run trends
@@ -311,6 +316,10 @@ def rq3() -> None:
     conditions = [("all features", features.all_features())]
     for g in features.GROUPS:
         conditions.append((f"without {g}", features.features_excluding_groups([g])))
+    for feat in SINGLE_FEATURE_ABLATIONS:
+        conditions.append(
+            (f"without {feat} only", [c for c in features.all_features() if c != feat])
+        )
 
     folds = []
     for label, cols in conditions:
@@ -327,7 +336,7 @@ def rq3() -> None:
 
     def draw_ablation(ax):
         s = summary[(summary.model == "xgb") & (summary.condition != "all features")]
-        colors = ["C1" if "cyclicality" in c else "C0" for c in s.condition]
+        colors = ["C1" if ("cyclicality" in c or "autocorr" in c) else "C0" for c in s.condition]
         ax.barh(s.condition, s.mae_change_vs_all, color=colors)
         ax.axvline(0, color="k", lw=0.8)
         ax.set_xlabel("change in XGBoost MAE when group removed (positive = group helps)")
