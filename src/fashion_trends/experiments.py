@@ -1,0 +1,336 @@
+"""Experiments answering the three sub-questions.
+
+  RQ1  input window: evaluate both models on features restricted by lookback
+  RQ2  model comparison: paired test of per-keyword error across keywords
+  RQ3  cyclicality: whether a 20-year cycle is present in the series, and
+       whether the cyclicality features add predictive value
+
+RQ1 and RQ3 re-run the full walk-forward evaluation for each condition, with the
+same drift correction and in-fold tuning as the main pipeline, so conditions are
+directly comparable. RQ2 reads the main pipeline's predictions.
+"""
+
+import logging
+import os
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+from . import config, features
+from .drift import DriftCorrector, walk_forward_splits
+from .modelling import (
+    PREDICTIONS_PATH,
+    TARGET,
+    build_ridge,
+    fit_xgb,
+    load_features,
+    score,
+)
+
+logger = logging.getLogger(__name__)
+
+OUT_DIR = os.path.join(config.RESULTS_DIR, "experiments")
+WINDOWS = [5, 10, 15, 20, 40]
+
+# RQ3 presence test
+MIN_NONZERO_SHARE = 0.9   # keywords with values in at least this share of years
+HIGHPASS_WINDOW = 41      # centred rolling mean removed to strip long-run trends
+MAX_LAG = 40
+N_SURROGATES = 500
+
+
+# shared
+def evaluate(df: pd.DataFrame, feature_cols: list[str], label: str) -> pd.DataFrame:
+    """Walk-forward evaluation of both models on one feature set.
+
+    Mirrors the main pipeline: drift corrected and models fitted inside each
+    fold, XGBoost tuned on an inner validation window.
+    """
+    rows = []
+    for cut, train_df, test_df in walk_forward_splits(
+        df, config.CUTOFFS, horizon=config.FORECAST_HORIZON
+    ):
+        drift = DriftCorrector(horizon=config.FORECAST_HORIZON).fit(train_df, TARGET)
+        y_train = drift.transform(train_df, TARGET).to_numpy()
+        y_test = drift.transform(test_df, TARGET).to_numpy()
+        base_mae = np.abs(y_test - y_train.mean()).mean()
+
+        ridge = build_ridge().fit(train_df[feature_cols], y_train)
+        xgb_model, _ = fit_xgb(train_df, feature_cols)
+        for name, model in [("ridge", ridge), ("xgb", xgb_model)]:
+            s = score(y_test, model.predict(test_df[feature_cols]))
+            rows.append({
+                "condition": label, "n_features": len(feature_cols), "cutoff": cut,
+                "model": name, "mae": s["mae"], "hist_mean_mae": base_mae,
+                "gain_pct": 100 * (base_mae - s["mae"]) / base_mae,
+            })
+    return pd.DataFrame(rows)
+
+
+def summarise(folds: pd.DataFrame) -> pd.DataFrame:
+    """Mean and spread across folds, one row per condition and model."""
+    return folds.groupby(["condition", "model"], sort=False).agg(
+        n_features=("n_features", "first"),
+        mae=("mae", "mean"),
+        gain_pct=("gain_pct", "mean"),
+        gain_sd=("gain_pct", "std"),
+        folds_beating_baseline=("gain_pct", lambda s: int((s > 0).sum())),
+    ).round(4).reset_index()
+
+
+def _plot(path, draw):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(8, 4))
+    draw(ax)
+    plt.tight_layout()
+    plt.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+# RQ1
+def rq1() -> None:
+    """Effect of the historical input window on predictive performance."""
+    os.makedirs(OUT_DIR, exist_ok=True)
+    df = load_features()
+
+    conditions = [(f"{w} years", features.features_for_window(w)) for w in WINDOWS]
+    conditions.append(("all features", features.all_features()))
+
+    folds = []
+    for label, cols in conditions:
+        logger.info(f"RQ1: evaluating {label} ({len(cols)} features)")
+        folds.append(evaluate(df, cols, label))
+    folds = pd.concat(folds, ignore_index=True)
+    summary = summarise(folds)
+
+    folds.to_csv(os.path.join(OUT_DIR, "rq1_window_folds.csv"), index=False)
+    summary.to_csv(os.path.join(OUT_DIR, "rq1_window.csv"), index=False)
+    logger.info(f"RQ1 summary:\n{summary.to_string(index=False)}")
+
+    def draw(ax):
+        labels = summary.condition.unique()
+        for m, name in [("ridge", "Ridge"), ("xgb", "XGBoost")]:
+            s = summary[summary.model == m].set_index("condition").loc[labels]
+            ax.plot(range(len(labels)), s.mae, marker="o", label=name)
+        base = folds.groupby("condition", sort=False).hist_mean_mae.mean().loc[labels]
+        ax.plot(range(len(labels)), base, ls="--", color="grey", label="historical mean")
+        ax.set_xticks(range(len(labels)), labels)
+        ax.set_xlabel("maximum lookback of features")
+        ax.set_ylabel("mean MAE across folds")
+        ax.legend()
+
+    _plot(os.path.join(OUT_DIR, "rq1_window.png"), draw)
+    logger.info(f"Wrote RQ1 results to '{OUT_DIR}'")
+
+
+# RQ2
+def rq2() -> None:
+    """Paired comparison of models using per-keyword error.
+
+    Rows within a keyword are not independent, so each keyword's mean absolute
+    error is the unit of comparison, and a Wilcoxon signed-rank test is applied
+    to the paired differences across keywords.
+    """
+    if not os.path.exists(PREDICTIONS_PATH):
+        raise FileNotFoundError("Predictions not found. Run the predict stage first.")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    p = pd.read_csv(PREDICTIONS_PATH)
+
+    err = pd.DataFrame({
+        "ridge": (p.y_true - p.y_pred_ridge).abs(),
+        "xgb": (p.y_true - p.y_pred_xgb).abs(),
+        "hist_mean": (p.y_true - p.y_hist_mean).abs(),
+        "keyword": p.keyword,
+    }).groupby("keyword").mean()
+
+    rows = []
+    for a, b in [("xgb", "ridge"), ("xgb", "hist_mean"), ("ridge", "hist_mean")]:
+        diff = err[a] - err[b]
+        test = stats.wilcoxon(err[a], err[b])
+        rows.append({
+            "comparison": f"{a} vs {b}",
+            "n_keywords": len(diff),
+            "median_mae_difference": round(diff.median(), 4),
+            "share_keywords_better": round((diff < 0).mean(), 3),
+            "wilcoxon_p": test.pvalue,
+        })
+    out = pd.DataFrame(rows)
+    out.to_csv(os.path.join(OUT_DIR, "rq2_significance.csv"), index=False)
+    logger.info(f"RQ2, per-keyword paired comparison:\n{out.to_string(index=False)}")
+
+
+# RQ3
+def _highpass(s: pd.Series) -> pd.Series:
+    """Remove long-run movement, keeping variation on shorter timescales."""
+    return s - s.rolling(HIGHPASS_WINDOW, center=True).mean()
+
+
+def _acf(x: np.ndarray, max_lag: int) -> np.ndarray:
+    """Autocorrelation at lags 1..max_lag, for one series or a matrix of series.
+
+    Missing values at the edges, left by the centred filter, are trimmed first.
+    """
+    x = np.atleast_2d(x)
+    x = x[:, ~np.isnan(x).any(axis=0)]
+    out = np.empty((x.shape[0], max_lag))
+    for k in range(1, max_lag + 1):
+        a, b = x[:, :-k], x[:, k:]
+        a = a - a.mean(axis=1, keepdims=True)
+        b = b - b.mean(axis=1, keepdims=True)
+        out[:, k - 1] = (a * b).sum(1) / np.sqrt((a ** 2).sum(1) * (b ** 2).sum(1))
+    return out.squeeze()
+
+
+def _ar1_surrogates(
+    x: np.ndarray, length: int, n: int, rng: np.random.Generator
+) -> np.ndarray:
+    """Series with the same lag-1 persistence as `x` but no cycle.
+
+    Generated at the original series length, so that after the same filtering
+    they have exactly as many usable years as the observed series.
+    """
+    x = x[~np.isnan(x)]
+    phi = np.clip(pd.Series(x).autocorr(1), -0.99, 0.99)
+    out = np.empty((n, length))
+    out[:, 0] = rng.normal(0, 1, n)
+    for t in range(1, length):
+        out[:, t] = phi * out[:, t - 1] + rng.normal(0, 1, n)
+    return out
+
+
+def _filtered_series(raw: pd.DataFrame):
+    """Yield (keyword, filtered series, original length) for well-measured keywords.
+
+    Each series is log-transformed, interior gaps are interpolated, and long-run
+    movement is removed with a high-pass filter, so that trends do not inflate
+    autocorrelation at every lag.
+    """
+    raw = raw.dropna(subset=["keyword"])
+    share = raw.assign(nz=raw.frequency > 0).groupby("keyword").nz.mean()
+    for kw in share[share >= MIN_NONZERO_SHARE].index:
+        s = raw[raw.keyword == kw].sort_values("year").set_index("year").frequency
+        logged = np.log(s.where(s > 0)).interpolate(limit_direction="both")
+        yield kw, _highpass(logged).to_numpy(), len(logged)
+
+
+def cycle_signature(raw: pd.DataFrame, period: int = config.CYCLE_LENGTH) -> pd.DataFrame:
+    """Per keyword, whether the autocorrelation shows the signature of a cycle.
+
+    A cycle of `period` years makes values half a period apart move in opposite
+    directions and values a full period apart move together, so autocorrelation
+    is negative at half the period and positive at the full period. Persistence
+    without a cycle does not produce this ordering. The check needs no null
+    model, which makes it robust to how persistent the series are.
+    """
+    half = period // 2
+    rows = []
+    for kw, x, _ in _filtered_series(raw):
+        acf = _acf(x, period)
+        rows.append({
+            "keyword": kw,
+            f"acf_lag{half}": acf[half - 1],
+            f"acf_lag{period}": acf[period - 1],
+            "signature": bool(acf[half - 1] < 0 < acf[period - 1]),
+        })
+    return pd.DataFrame(rows)
+
+
+def cycle_presence(raw: pd.DataFrame, seed: int = config.RANDOM_SEED) -> pd.DataFrame:
+    """For each lag, the share of keywords whose autocorrelation exceeds a no-cycle null.
+
+    Each well-measured keyword is log-transformed and high-pass filtered, so
+    that long-run trends do not inflate autocorrelation at every lag. Its
+    autocorrelation is then compared, lag by lag, with the 95th percentile of
+    AR(1) surrogates sharing its persistence. When the AR(1) model describes a
+    series well, about 5% of keywords exceed the null at each lag and a cycle
+    shows as an excess at its period. Real series can be more persistent than
+    AR(1) at short lags, which raises the share at those lags without any
+    cycle, so this profile is read by its shape across lags rather than against
+    5%. `cycle_signature` is the primary test.
+    """
+    rng = np.random.default_rng(seed)
+    exceed, acfs = [], []
+    for _, x, length in _filtered_series(raw):
+        obs = _acf(x, MAX_LAG)
+
+        surrogates = _ar1_surrogates(x, length, N_SURROGATES, rng)
+        filtered = pd.DataFrame(surrogates.T).rolling(HIGHPASS_WINDOW, center=True).mean()
+        null = _acf(surrogates - filtered.to_numpy().T, MAX_LAG)
+        exceed.append(obs > np.nanpercentile(null, 95, axis=0))
+        acfs.append(obs)
+
+    lags = np.arange(1, MAX_LAG + 1)
+    return pd.DataFrame({
+        "lag": lags,
+        "share_exceeding_null": np.mean(exceed, axis=0),
+        "mean_acf": np.nanmean(acfs, axis=0),
+        "n_keywords": len(acfs),
+    })
+
+
+def rq3() -> None:
+    """Presence of a 20-year cycle, and the predictive value of cyclicality features."""
+    os.makedirs(OUT_DIR, exist_ok=True)
+
+    # presence
+    raw = pd.read_csv(config.NGRAM_RAW_PATH)
+    sig = cycle_signature(raw)
+    sig.to_csv(os.path.join(OUT_DIR, "rq3_cycle_signature.csv"), index=False)
+    logger.info(
+        f"RQ3 presence: {len(sig)} keywords; 20-year cycle signature "
+        f"(autocorrelation negative at lag 10, positive at lag 20) in "
+        f"{sig.signature.mean():.1%}; median autocorrelation at lag 10 "
+        f"{sig.acf_lag10.median():+.3f}, at lag 20 {sig.acf_lag20.median():+.3f}"
+    )
+
+    presence = cycle_presence(raw)
+    presence.to_csv(os.path.join(OUT_DIR, "rq3_cycle_presence.csv"), index=False)
+    p = presence.set_index("lag").share_exceeding_null
+    logger.info(
+        f"RQ3 lag profile, share above AR(1) null: lag 20 {p[20]:.1%}, "
+        f"lags 15 to 25 {p.loc[15:25].mean():.1%}, lags 5 to 14 {p.loc[5:14].mean():.1%}"
+    )
+
+    def draw_presence(ax):
+        p = presence[presence.lag >= 5]
+        ax.bar(p.lag, p.share_exceeding_null, color=["C1" if lag == 20 else "C0" for lag in p.lag])
+        ax.axhline(0.05, ls="--", color="grey", label="5% (expected if the AR(1) null fits)")
+        ax.set_xlabel("lag (years)")
+        ax.set_ylabel("share of keywords above null")
+        ax.legend()
+
+    _plot(os.path.join(OUT_DIR, "rq3_cycle_presence.png"), draw_presence)
+
+    # predictive value: drop each group in turn
+    df = load_features()
+    conditions = [("all features", features.all_features())]
+    for g in features.GROUPS:
+        conditions.append((f"without {g}", features.features_excluding_groups([g])))
+
+    folds = []
+    for label, cols in conditions:
+        logger.info(f"RQ3: evaluating {label} ({len(cols)} features)")
+        folds.append(evaluate(df, cols, label))
+    folds = pd.concat(folds, ignore_index=True)
+    summary = summarise(folds)
+
+    full = summary[summary.condition == "all features"].set_index("model").mae
+    summary["mae_change_vs_all"] = (summary.mae - summary.model.map(full)).round(4)
+    folds.to_csv(os.path.join(OUT_DIR, "rq3_ablation_folds.csv"), index=False)
+    summary.to_csv(os.path.join(OUT_DIR, "rq3_ablation.csv"), index=False)
+    logger.info(f"RQ3 ablation:\n{summary.to_string(index=False)}")
+
+    def draw_ablation(ax):
+        s = summary[(summary.model == "xgb") & (summary.condition != "all features")]
+        colors = ["C1" if "cyclicality" in c else "C0" for c in s.condition]
+        ax.barh(s.condition, s.mae_change_vs_all, color=colors)
+        ax.axvline(0, color="k", lw=0.8)
+        ax.set_xlabel("change in XGBoost MAE when group removed (positive = group helps)")
+
+    _plot(os.path.join(OUT_DIR, "rq3_ablation.png"), draw_ablation)
+    logger.info(f"Wrote RQ3 results to '{OUT_DIR}'")

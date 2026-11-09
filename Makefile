@@ -24,6 +24,18 @@ predict: train
 results: predict
 	PYTHONPATH=src python scripts/run_results.py
 
+# Research questions (run after make all)
+rq1:
+	PYTHONPATH=src python scripts/run_rq1.py
+
+rq2:
+	PYTHONPATH=src python scripts/run_rq2.py
+
+rq3:
+	PYTHONPATH=src python scripts/run_rq3.py
+
+experiments: rq1 rq2 rq3
+
 # Project
 install:
 	pip install -e ".[dev]"
@@ -44,8 +56,9 @@ help:
 	@echo "make train       - Fit the baseline model on each fold"
 	@echo "make predict     - Predict on each fold's test rows"
 	@echo "make results     - Results table and error plot"
+	@echo "make experiments - RQ1 to RQ3 analyses (run after make all)"
 	@echo "make install     - Install the package and dev tools"
 	@echo "make test        - Run the test suite"
 	@echo "make clean-cache - Remove __pycache__ and .pytest_cache"
 
-.PHONY: all keywords scrape features split train predict results install test clean-cache help
+.PHONY: all keywords scrape features split train predict results rq1 rq2 rq3 experiments install test clean-cache help

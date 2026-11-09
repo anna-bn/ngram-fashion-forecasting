@@ -178,3 +178,43 @@ def test_inner_split_respects_the_embargo(panel):
         inner_train, inner_val = inner_split(train)
         assert len(inner_train) and len(inner_val)
         assert (inner_train.year + HORIZON).max() < inner_val.year.min()
+
+
+# --- RQ3 cycle test ----------------------------------------------------------
+def make_cycle_panel(period=None, n=30, seed=0):
+    """Trending, persistent series, optionally with a cycle of the given period."""
+    rng = np.random.default_rng(seed)
+    years = np.arange(1900, 2020)
+    rows = []
+    for i in range(n):
+        noise = np.zeros(len(years))
+        for t in range(1, len(years)):
+            noise[t] = 0.6 * noise[t - 1] + rng.normal(0, 0.3)
+        trend = rng.normal(0, 0.02) * (years - 1900)
+        cycle = 0.8 * np.sin(2 * np.pi * (years - rng.uniform(0, 20)) / period) if period else 0
+        freq = np.exp(-16 + trend + noise + cycle)
+        rows += [{"keyword": f"kw{i}", "year": y, "frequency": f} for y, f in zip(years, freq)]
+    return pd.DataFrame(rows)
+
+
+def test_cycle_test_rarely_fires_without_a_cycle():
+    from fashion_trends.experiments import cycle_presence
+
+    share = cycle_presence(make_cycle_panel()).set_index("lag").share_exceeding_null
+    assert share[20] <= 0.15
+
+
+def test_cycle_signature_separates_cycles_from_persistence():
+    """The signature must appear for a 20-year cycle, not for a 30-year one."""
+    from fashion_trends.experiments import cycle_signature
+
+    assert cycle_signature(make_cycle_panel(period=20)).signature.mean() >= 0.9
+    assert cycle_signature(make_cycle_panel(period=30)).signature.mean() <= 0.1
+
+
+def test_cycle_test_finds_a_20_year_cycle_at_lag_20():
+    from fashion_trends.experiments import cycle_presence
+
+    share = cycle_presence(make_cycle_panel(period=20)).set_index("lag").share_exceeding_null
+    assert share[20] >= 0.8
+    assert share[10] <= 0.15
