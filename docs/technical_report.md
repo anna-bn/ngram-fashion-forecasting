@@ -1,0 +1,454 @@
+# Forecasting Fashion Macro-Trend Trajectories
+
+**A regression study using longitudinal Google Books corpus frequency signals**
+
+**Technical Report**<br>
+880509-M-12, Final Project / Data Science in Action<br>
+Anna Aioola Busari Nasiru (2161613)<br>
+Main supervisor: dr. Javad Pourmostafa R. Sh.<br>
+Panel members: Coming soon..<br>
+Date of submission: 11-11-2026<br>
+Repository: <https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/old-keywords> (branch `old-keywords`)
+
+---
+
+## Abstract
+
+Fashion is theorised to follow multi-decade cycles, yet forecasting data span only a
+few years. This study tests whether Google Books word frequencies (1900 to 2019)
+forecast the relative cultural prominence of 183 women's fashion terms five years
+ahead. Ridge and XGBoost are compared with a
+historical-mean baseline using walk-forward validation. XGBoost reduces mean
+absolute error from 0.297 to 0.272, beating the baseline in five of six folds,
+while Ridge increases it to 0.338. Only 12 of 128 terms show a 20-year cycle
+signature, and removing cyclicality features has no significant effect. The corpus
+carries a weak but consistent signal, not a cyclical one, so forecasting claims
+should remain modest.
+
+---
+
+## 1. Introduction
+
+Secondhand fashion has become the strongest circular solution for textiles, and now
+consumer-to-consumer platforms allow ordinary people to resell their own garments
+(Dissanayake, 2026). Because most secondhand purchases are driven by
+fashionability (Ferraro et al., 2016), a garment's trend trajectory
+matters for pricing, yet non-professional sellers have little access to this
+information (Kuwahara, 2026). Existing fashion forecasting models rely on
+transactional datasets that are sparse before the 2010s (Hou et al., 2024), which
+restricts them to short horizons, even though fashion trends are theorised to
+follow multi-decade cycles (Zajdela et al., 2026).
+This study tests whether word frequencies in the Google Books corpus, which span
+more than a century, carry forecasting information about fashion terms.
+
+The task is regression. For each term at year *t*, the model predicts the log
+ratio of the term's frequency five years into the future. A value of
++0.69 means the term's relative prominence doubles, −0.69 means it halves, and 0
+means no change. A relative target makes terms with very different baseline frequencies
+comparable, and the log ratio treats a doubling and a halving symmetrically.
+
+**Main question.** To what extent can word frequency signals extracted from the
+Google Books corpus forecast the relative cultural prominence of fashion terms at
+a five-year horizon?
+
+- **RQ1.** How does the length of the historical input window affect predictive
+  performance?
+- **RQ2.** How does a linear baseline (Ridge regression) compare to a tree-based
+  approach (XGBoost)?
+- **RQ3.** To what extent is the 20-year cycle documented in image data (Zajdela et
+  al., 2026) present in lexical frequency data, and does its presence carry
+  predictive value?
+
+Sections 2 to 5 cover the literature, methods, results and conclusions.
+
+---
+
+## 2. Literature Review
+
+Multimodal models combining visual, textual and temporal signals outperform
+single-modality models in fashion forecasting (Avogaro et al., 2025). Functional
+form also matters. Mall et al. (2019) model street-imagery trends with a combined
+linear and cyclical function, reducing 26-week mean absolute error from 0.0365 for
+a linear fit alone to 0.0145, but their three-year window limits recurrence to
+seasonal variation. Hsiao and Grauman (2021) forecast visual styles twenty years
+ahead from a century of photographs and find a style's own history insufficient:
+autoregression (MSE 0.091) performs slightly worse than a mean baseline (0.089),
+while topics mined from news reduce the error to 0.081. The cyclical model of Mall
+et al. could not be fitted to Hsiao and Grauman's data, which they attribute to a
+lack of cyclicality, but with time points four to five years apart, the failure
+may reflect sparse sampling rather than absent cycles. Zajdela et al. (2026)
+provide the first quantitative evidence of a roughly 20-year cycle in women's
+clothing, from about 37,000 images since 1869.
+
+A gap therefore remains. Fashion is theorised to recur over decades, but
+forecasting inputs span barely one cycle, and Zajdela et al. (2026) establish that
+trends recur without testing whether that recurrence carries predictive value. The
+Google Books corpus offers annual word frequencies over more than a century
+(Michel et al., 2011), long enough to contain several hypothesised cycles, at the
+cost of known limitations: it ignores word ambiguity, lags actual trends, and
+reflects cultural embeddedness rather than consumer behaviour (Kumar & Sahu, 2010;
+Pechenick et al., 2015). This study tests whether that signal carries forecasting
+information. The full review is in the [Literature Review](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/literature_review.md).
+
+---
+
+## 3. Methodology
+
+MO refers to the [Methodology Overview](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md).
+
+![Pipeline](technical_report/pipeline_flowchart.png)
+
+*Figure 1. Pipeline from keyword generation (A) to evaluation (H) and the
+experiments (I), with the Make target for each stage. `make all` runs stages C to H
+from the committed data; stage A.1 validates the keyword list and does not feed
+the models. Targets are defined in the [Makefile](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/Makefile), and setup is described in the [README](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/README.md).*
+
+### 3.1 Data
+
+Keywords were generated with an LLM (`qwen/qwen3.8-27b`, temperature 0), 40 per
+decade across 12 decades, constrained to garments documented in that decade
+([MO §3.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#32-keyword-generation), [`keyword_generation.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/keyword_generation.py)). This produced 474 rows covering 213 unique terms. Annual normalised
+frequencies for 1900 to 2019 were retrieved from the Google Books Ngram corpus
+(English 2019, smoothing disabled); 207 terms returned usable series, giving 24,840
+rows ([MO §3.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#31-source-and-access), [`ngram_scraping.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/ngram_scraping.py)).
+
+To address the risk of hallucinated LLM output, a stratified sample of 72 rows (61
+distinct terms) was rated by three annotators with backgrounds in fashion design
+and merchandising ([MO §3.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#33-human-validation-of-the-keyword-list), [`annotation_agreement.R`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/scripts/annotation_agreement.R)). Agreement that terms unambiguously refer to clothing
+was high (Gwet's AC1 0.871), while agreement on cultural prominence was moderate
+(AC1 0.469).
+
+Two further checks compare the frequency signal with the prominence ratings
+([MO §3.4](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#34-construct-validity)). Terms rated prominent by both annotators peak within ten years of the
+midpoint of their assigned decade in 35% of cases, against 16% when decades are
+shuffled between terms (p = 0.001), meaning a term's frequency carries information
+about when it was prominent, although noisily and with a median delay of 20 years.
+Frequency levels, however, do not track prominence across terms (p = 0.021 and
+p = 0.068 for the two annotators), but the target measures change within a term
+rather than its level.
+
+### 3.2 Target, features and filtering
+
+The target is the five-year log ratio defined in Section 1 ([MO §4.4](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#44-target)). Thirty-eight
+features are computed from each term’s own series, using only information available
+up to year *t*. These features are divided into six groups, defined before any
+results were examined: level, rate of change, volatility, position relative to the
+term’s own history, cyclicality, and lifecycle ([MO §4.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#42-feature-groups), [`features.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/features.py)).
+
+Rows are excluded where the target is undefined: 4,369 with zero frequency at year
+*t*, 1,023 whose outcome falls after 2019, and 760 where the term disappears within
+the horizon. Terms with fewer than 40 usable rows are also removed, leaving 18,158
+rows across 183 terms ([MO §4.5](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#45-filtering-and-its-effect), [`feature_engineering.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/feature_engineering.py)). The 760 disappearances are the only excluded
+outcomes of substantive interest, and the log ratio cannot express them, so the
+model cannot learn from terms that vanish. They are few against the 18,158 rows
+modelled, but their effect on the results was not tested.
+
+### 3.3 Models
+
+Performance is compared against a historical-mean baseline, which predicts the mean
+corrected target across the training rows. Ridge regression is the linear model,
+with median imputation, standardisation and the penalty selected by
+cross-validation all fitted within each training fold ([MO §6.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#61-baselines-and-contenders), [`modelling.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/modelling.py)). XGBoost is the
+tree-based model, trained to minimise absolute error, matching the reporting
+metric. Tree depth and minimum child weight are selected through grid search on an
+inner validation window, separated from the training rows by the same five-year
+embargo used in the outer split. The number of trees is determined through early
+stopping ([MO §6.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#61-baselines-and-contenders)).
+
+Ridge provides the linear comparison and needs regularisation because the
+engineered features are highly correlated by construction. XGBoost suits structured
+tabular data and handles missing values natively, avoiding imputation of
+long-window features.
+
+### 3.4 Evaluation
+
+Walk-forward validation uses six cutoffs from 1975 to 2000, since a random split
+would place future observations in training. Each model trains on all rows up to
+the cutoff and is tested on the following five years after a five-year embargo.
+The embargo is needed because targets overlap: a training row at year *T* resolves
+at *T*+5, so without it the test period would contain outcomes already seen in
+training ([MO §5.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#51-walk-forward-validation-with-an-embargo), [`drift.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/drift.py)).
+
+Within each fold, a component of change shared across all terms is removed,
+estimated from training rows only ([MO §5.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#52-removing-the-shared-component)). This component varies about 2.6 times
+more than sampling alone would produce, and ten words unrelated to clothing
+correlate with it at 0.60, so part of it reflects the corpus rather than fashion.
+
+Mean absolute error is the primary metric, because the target is heavy-tailed and
+its extremes are not predictable from the features ([MO §6.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#62-metrics)).
+
+### 3.5 Experiments
+
+- **RQ1** repeats the evaluation with features restricted to lookbacks of 5, 10,
+  15, 20 and 40 years, and with all features.
+- **RQ2** compares per-keyword mean absolute error between models with a Wilcoxon
+  signed-rank test, using keywords as the unit because rows within a keyword are
+  not independent.
+- **RQ3** examines whether a 20-year cycle is present in the series, and whether it
+  has predictive value. To test presence, each of the 128 terms with a value in at
+  least 90% of years is log-transformed and high-pass filtered to remove long-run
+  trends. Its autocorrelation is then checked for the pattern a 20-year cycle
+  produces: negative at lag 10 and positive at lag 20 (Chatfield, 2004). This check
+  was first validated on 1,000 simulated trending, persistent series with and
+  without a cycle (Morris et al., 2019). To test predictive value, the cyclicality
+  features are removed from the model, both as a group and `autocorr_lag20` on its
+  own, with the other feature groups removed in turn for comparison and each
+  tested as in RQ2 ([MO §6.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#63-experiments-for-the-research-questions)).
+
+RQ1 and the RQ3 ablation re-run the full procedure for each condition, including
+tuning ([`experiments.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/experiments.py)).
+
+A null-model test was not used because an AR(1) null did not fit the real series,
+which are more persistent than AR(1) at short lags. The signature check needs no
+null model.
+
+---
+
+## 4. Results, Interpretation and Discussion
+
+### 4.1 Model comparison (RQ2)
+
+*Table 1. Mean absolute error and gain over the historical-mean baseline, per fold.
+Naive persistence, which predicts no change, has a mean MAE of 0.2982. Produced by [`modelling.results()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/modelling.py); the per-keyword tests by [`experiments.rq2()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/experiments.py).*
+
+| Cutoff | Baseline | Ridge | XGBoost | Ridge gain | XGBoost gain |
+|---|---|---|---|---|---|
+| 1975 | 0.3186 | 0.3734 | 0.2928 | −17.2% | +8.1% |
+| 1980 | 0.2884 | 0.3284 | 0.2779 | −13.9% | +3.7% |
+| 1985 | 0.2966 | 0.3110 | 0.2509 | −4.8% | +15.4% |
+| 1990 | 0.2622 | 0.3139 | 0.2656 | −19.7% | −1.3% |
+| 1995 | 0.3409 | 0.3860 | 0.2799 | −13.2% | +17.9% |
+| 2000 | 0.2775 | 0.3170 | 0.2675 | −14.2% | +3.6% |
+| **Mean** | **0.2974** | **0.3383** | **0.2724** | **−13.8%** | **+7.9%** |
+
+XGBoost beats the baseline in five of six folds and Ridge in none. R² is 0.111 for
+XGBoost and −0.128 for Ridge. Across the 183 keywords, XGBoost has lower
+error than Ridge for 84.7% (median difference −0.054,
+Wilcoxon *p* < 0.001) and lower than the baseline for 72.1% (median difference
+−0.018, *p* < 0.001). Ridge is worse than the baseline for 62.8% of keywords
+(*p* < 0.001). Neither model predicts the direction of change better than the
+majority-class rate of 62.7%, with XGBoost at 62.1% and Ridge at 50.6%.
+
+![Error distribution](technical_report/error_distribution.png)
+
+*Figure 2. Prediction error (actual minus predicted) for each model, pooled over
+all folds (left) and by fold (right). Produced by [`modelling.plot_errors()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/modelling.py).*
+
+Ridge's errors are centred above zero in every fold, with medians between 0.11 and
+0.30, so it systematically under-predicts (Figure 2). Its mean prediction falls
+below the training mean in every fold, mainly through the lifecycle and position
+features ([MO §7.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#72-error-analysis)). XGBoost's errors are also centred above zero, but less so (medians 0.02 to
+0.12).
+
+Differences between keywords are 3.6 times larger than changes within them
+([`notebooks/EDA.ipynb`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/notebooks/EDA.ipynb), Section 3). Features that encode level therefore carry more
+information about which term a row describes than about how that term is moving,
+while the target, being a ratio, is indifferent to level ([MO §3.5](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#35-descriptive-characteristics)). Correlations
+between features and the target are near zero when all keywords are pooled, but
+present within keywords: for `sig_t`, the pooled correlation is −0.04, against a
+mean of −0.27 within keywords, exceeding 0.2 in absolute value for 119 of 183
+keywords ([EDA](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/notebooks/EDA.ipynb), Section 8; [MO §7.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#73-pooled-versus-within-keyword-structure)).
+
+Hsiao and Grauman (2021) found the same for visual styles, where autoregression on a
+style's own history did slightly worse than a mean baseline (MSE 0.091 against
+0.089).
+
+<!-- DRAFT: placeholder interpretation, rewrite in your own words -->
+Ridge applies one coefficient to all keywords, so it cannot use a relationship that
+holds within keywords but is masked by their differences in level, whereas XGBoost
+can split on level first. Ridge also extrapolates from lifecycle and position
+features whose values shift between training and test years, which trees cannot do.
+XGBoost therefore shows that a term's own history does carry some signal, which a
+linear model misses.
+<!-- /DRAFT -->
+
+### 4.2 Input window (RQ1)
+
+*Table 2. Mean absolute error and gain over the baseline by maximum feature lookback. Produced by [`experiments.rq1()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/experiments.py).*
+
+| Lookback | Features | Ridge MAE | Ridge gain | XGBoost MAE | XGBoost gain | XGBoost folds beating baseline |
+|---|---|---|---|---|---|---|
+| 5 years | 9 | 0.2949 | +0.9% | 0.2935 | +1.4% | 3 |
+| 10 years | 18 | 0.3295 | −10.8% | 0.2892 | +2.7% | 3 |
+| 15 years | 22 | 0.3316 | −11.5% | 0.2891 | +2.8% | 3 |
+| 20 years | 31 | 0.3277 | −10.2% | 0.2888 | +2.9% | 5 |
+| 40 years | 32 | 0.3270 | −9.9% | 0.2813 | +5.3% | 6 |
+| All | 38 | 0.3383 | −13.8% | 0.2724 | +7.9% | 5 |
+
+![Input window](technical_report/rq1_window.png)
+
+*Figure 3. Mean absolute error across folds by maximum feature lookback. The dashed
+line is the historical-mean baseline.*
+
+XGBoost's error falls as the lookback lengthens, from 0.2935 with five years to
+0.2724 with all features, although between 10 and 20 years it barely changes.
+Ridge shows the opposite pattern. It is best with the five-year features, the only
+condition in which it beats the baseline on average (+0.9%, four of six folds), and
+loses 10 to 14% in every longer condition.
+
+The step from 20 to 40 years adds a single feature, `autocorr_lag20`, and lowers
+XGBoost's error in all six folds. The step to all features adds six
+expanding-history features, whose lookback is the term's full past; one of them,
+`years_since_first_appearance`, belongs to the lifecycle group whose removal costs
+XGBoost most (Table 3).
+
+<!-- DRAFT: placeholder interpretation, rewrite in your own words -->
+A longer history therefore helps XGBoost but not Ridge. Because window length and
+feature count grow together, from 9 to 38 features, this answers RQ1 for the feature
+design as a whole rather than for history length alone.
+<!-- /DRAFT -->
+
+### 4.3 Cyclicality (RQ3)
+
+**Presence.** Of 128 well-measured terms, 9.4% (12 terms, Appendix B) show the
+20-year cycle signature, with median autocorrelation of −0.02 at lag 10 and −0.11
+at lag 20. For comparison, simulated series with a 20-year cycle show the signature
+in 100% of cases, and simulated series without one in 30.4% ([`signature_validation()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/experiments.py)). The observed share is
+therefore lower than in simulated series without a cycle.
+
+**Predictive value.**
+
+*Table 3. Change in mean absolute error when features are removed, the number of
+folds in which the model is worse, and the Wilcoxon test on per-keyword error.
+Positive changes mean the model is worse without the features. Produced by [`experiments.rq3()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/experiments.py).*
+
+| Removed | XGBoost change | Folds worse | *p* | Ridge change | Folds worse | *p* |
+|---|---|---|---|---|---|---|
+| Level | +0.0006 | 4 of 6 | 0.48 | −0.0016 | 0 of 6 | < 0.001 |
+| Rate of change | −0.0006 | 2 of 6 | 0.23 | +0.0005 | 5 of 6 | < 0.001 |
+| Volatility | +0.0002 | 3 of 6 | 0.94 | −0.0009 | 0 of 6 | < 0.001 |
+| Position | +0.0025 | 4 of 6 | 0.030 | −0.0414 | 0 of 6 | < 0.001 |
+| Cyclicality group | −0.0010 | 3 of 6 | 0.36 | −0.0087 | 0 of 6 | 0.074 |
+| Lifecycle | +0.0088 | 5 of 6 | < 0.001 | −0.0073 | 0 of 6 | < 0.001 |
+| `autocorr_lag20` only | +0.0002 | 3 of 6 | 0.61 | −0.0001 | 2 of 6 | 0.81 |
+
+Removing the lifecycle group makes XGBoost worse for 72.7% of keywords (*p* <
+0.001) and in five of six folds, and removing the position group makes it worse
+for 54.6% (*p* = 0.030). No other removal changes its error significantly,
+including the cyclicality group and `autocorr_lag20` alone, which change it by
+0.001 or less. `autocorr_lag20` needs 40 years of history and is undefined for
+45.5% of rows ([EDA](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/notebooks/EDA.ipynb), Section 7), so nearly half the sample cannot inform the
+cyclicality question ([MO §4.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#43-missing-values)). In the 40-year condition of RQ1 it is the only
+feature reaching beyond 20 years; in the full model, the six expanding-history
+features also do.
+
+Removing the position, cyclicality, lifecycle, level or volatility group each
+improves Ridge in all six folds, significantly except for the cyclicality group.
+Without the position group, Ridge comes level with the baseline (MAE 0.2969,
++0.2%).
+
+![Ablation](technical_report/rq3_ablation.png)
+
+*Figure 4. Change in XGBoost mean absolute error when each feature group, or
+`autocorr_lag20` alone, is removed. Cyclicality conditions are shown in orange.*
+
+<!-- DRAFT: placeholder interpretation, rewrite in your own words -->
+Together, these results give little evidence that the 20-year cycle carries over to
+word frequencies. `autocorr_lag20` helps in the 40-year condition but not in the full
+model because the expanding-history features then carry the same long-run
+information, so its gain reflects history length rather than cyclicality. Unlike Hsiao and
+Grauman's (2021) data, annual series rule out sparse sampling as the cause. The
+contrast with Zajdela et al. (2026) may lie in the signal, since writing about a
+garment need not recur as its look does, or in timing, as they report the cycle
+weakening after the 1980s, where all test windows fall.
+<!-- /DRAFT -->
+
+### 4.4 Robustness and limitations of the evaluation
+
+All reported errors are out of sample, and XGBoost's settings are chosen on a
+validation window inside each training period, where its error averages 0.291
+against 0.272 on the test windows (Appendix A). The gain varies across folds, from
+−1.3% in 1990 to +17.9% in 1995.
+
+Removing the shared component falls short when the component is rising, leaving
+part of it in the test targets ([MO §5.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#52-removing-the-shared-component)). This is clearest in the 1995 fold, where
+the mean corrected test target is +0.25 and XGBoost's mean prediction +0.14; this
+fold also gives XGBoost its largest gain. Part of the reported gain may therefore
+reflect the shared component rather than term-specific change, although the 1985
+fold gives the second largest gain (15.4%) with almost no residual ([MO §5.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#52-removing-the-shared-component)).
+
+Several design choices were tested on the same folds that are reported. A 2005
+cutoff was dropped because the projection fails when the shared component changes
+direction ([MO §5.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#51-walk-forward-validation-with-an-embargo)), and the projection window was compared across four settings
+([MO §5.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#52-removing-the-shared-component)). No period was held back from these decisions.
+
+---
+
+## 5. Conclusion, Limitations and Future Work
+
+<!-- DRAFT: placeholder conclusion, rewrite in your own words -->
+Google Books frequencies carry a weak but consistent forecasting signal for women's
+fashion terms at a five-year horizon: XGBoost improves on the historical mean by
+7.9% and for 72% of terms, though not in predicting the direction of change. A
+longer input window helps XGBoost, but its effect cannot be separated from the added
+features (RQ1). XGBoost outperforms Ridge for 85% of terms, because the signal lies
+within terms rather than across them (RQ2). The 20-year cycle found in images is not
+visible in the lexical series and adds no predictive value (RQ3). The contribution
+is a century-long, reproducible test of whether that cycle carries predictive value.
+<!-- /DRAFT -->
+
+Two limitations are worth noting ([MO §8](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/methodology_overview.md#8-reproducibility-and-limitations)). The keyword list comes from a hosted LLM
+and cannot be reproduced by regenerating it; the committed list is the one the
+annotators validated. The target also cannot express a term that disappears: the 760 rows
+where frequency reaches zero within the horizon are excluded, although these are
+among the cases of most interest. Encoding disappearance as a declared constant
+would let the model learn from them.
+
+<!-- DRAFT: your idea, reworded -->
+Future work could also test whether this signal adds value as one input to
+multimodal models (Avogaro et al., 2025), since a weak signal on its own may become
+useful alongside other data sources.
+<!-- /DRAFT -->
+
+---
+
+## References
+
+Avogaro, A., Capogrosso, L., Toaiari, A., Fummi, F., & Cristani, M. (2025). *New fashion products performance forecasting: A survey on evolutions, models and emerging trends* (arXiv:2501.10324). arXiv.
+
+Chatfield, C. (2004). *The analysis of time series: An introduction* (6th ed.). Chapman & Hall/CRC.
+
+Dissanayake, K. (2026). Fashion re-commerce: A state-of-the-art review and future research agenda. *International Journal of Retail & Distribution Management*, 1–21.
+
+Ferraro, C., Sands, S., & Brace-Govan, J. (2016). The role of fashionability in second-hand shopping motivations. *Journal of Retailing and Consumer Services*, *32*, 262–268.
+
+Hou, Y., Li, J., He, Z., Yan, A., Chen, X., & McAuley, J. (2024). *Bridging language and items for retrieval and recommendation* (arXiv:2403.03952). arXiv.
+
+Hsiao, W.-L., & Grauman, K. (2021). From culture to clothing: Discovering the world events behind a century of fashion images. In *Proceedings of the IEEE/CVF International Conference on Computer Vision* (pp. 1046–1055).
+
+Kumar, N., & Sahu, M. (2010). The evolution of marketing history: A peek through Google Ngram Viewer. *Asian Journal of Management Research*, *1*, 415–426.
+
+Kuwahara, K. (2026). *When sellers are uncertain about quality* (arXiv:2601.04942). arXiv.
+
+Mall, U., Matzen, K., Hariharan, B., Snavely, N., & Bala, K. (2019). GeoStyle: Discovering fashion trends and events. In *Proceedings of the IEEE/CVF International Conference on Computer Vision* (pp. 411–420).
+
+Michel, J.-B., Shen, Y. K., Aiden, A. P., Veres, A., Gray, M. K., The Google Books Team, Pickett, J. P., Hoiberg, D., Clancy, D., Norvig, P., Orwant, J., Pinker, S., Nowak, M. A., & Aiden, E. L. (2011). Quantitative analysis of culture using millions of digitized books. *Science*, *331*(6014), 176–182.
+
+Morris, T. P., White, I. R., & Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. *Statistics in Medicine*, *38*(11), 2074–2102.
+
+Pechenick, E. A., Danforth, C. M., & Dodds, P. S. (2015). Characterizing the Google Books corpus: Strong limits to inferences of socio-cultural and linguistic evolution. *PLoS ONE*, *10*(10), e0137041.
+
+Zajdela, E. R., Abrams, D. M., Caticha, A., White, J., & Kohlberg, E. (2026). Back in fashion: Modeling the cyclical dynamics of trends. In *APS Global Physics Summit 2026*.
+
+---
+
+## Appendix A. Settings selected within each fold
+
+*Table A1. Ridge penalty and XGBoost settings chosen inside each training fold, with
+XGBoost's error on the inner validation window. Grid: tree depth 3, 4 or 6; minimum
+child weight 10, 20 or 50; trees by early stopping after 50 rounds without
+improvement. Written to `results/models/tuning.csv` by `make train` ([`modelling.fit_xgb()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/modelling.py)).*
+
+| Cutoff | Ridge α | Tree depth | Min. child weight | Trees | Validation MAE |
+|---|---|---|---|---|---|
+| 1975 | 316 | 3 | 20 | 215 | 0.3439 |
+| 1980 | 562 | 3 | 20 | 26 | 0.3368 |
+| 1985 | 316 | 3 | 20 | 334 | 0.2859 |
+| 1990 | 562 | 3 | 10 | 110 | 0.2721 |
+| 1995 | 562 | 3 | 10 | 554 | 0.2475 |
+| 2000 | 562 | 6 | 10 | 40 | 0.2580 |
+
+## Appendix B. Terms with the 20-year cycle signature
+
+Day dress, earring, flared skirt, jeans, kaftan, loafer, skort, slit skirt,
+sneaker, striped shirt, sweater and walking skirt (12 of 128; [`experiments.cycle_signature()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/src/fashion_trends/experiments.py)).

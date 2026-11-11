@@ -1,18 +1,22 @@
 """Experiments answering the three sub-questions.
 
   RQ1  input window: evaluate both models on features restricted by lookback
-  RQ2  model comparison: paired test of per-keyword error across keywords
-  RQ3  cyclicality: whether a 20-year cycle is present in the series, and
-       whether the cyclicality features add predictive value
+  RQ2  model comparison: paired test of per-keyword error across keywords, and
+       which feature groups shift Ridge's predictions on the test rows
+  RQ3  cyclicality: whether a 20-year cycle is present in the series, checked
+       first on simulated series, and whether the cyclicality features add
+       predictive value
 
 RQ1 and RQ3 re-run the full walk-forward evaluation for each condition, with the
 same drift correction and in-fold tuning as the main pipeline, so conditions are
 directly comparable. RQ2 reads the main pipeline's predictions.
 """
 
+import json
 import logging
 import os
 
+import joblib
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -20,6 +24,7 @@ from scipy import stats
 from . import config, features
 from .drift import DriftCorrector, walk_forward_splits
 from .modelling import (
+    MODELS_DIR,
     PREDICTIONS_PATH,
     TARGET,
     build_ridge,
@@ -44,15 +49,26 @@ HIGHPASS_WINDOW = 41      # centred rolling mean removed to strip long-run trend
 MAX_LAG = 40
 N_SURROGATES = 500
 
+# RQ3 simulated series, used to validate the signature check: trending series
+# with persistent AR(1) noise, with and without a cycle.
+SIM_N_SERIES = 1000
+SIM_AR_COEF = 0.6
+SIM_NOISE_SD = 0.3
+SIM_TREND_SD = 0.02       # spread of the random linear trend, per year
+SIM_CYCLE_AMPLITUDE = 0.8
+
 
 # shared
-def evaluate(df: pd.DataFrame, feature_cols: list[str], label: str) -> pd.DataFrame:
+def evaluate(
+    df: pd.DataFrame, feature_cols: list[str], label: str, keep_errors: bool = False
+) -> pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]:
     """Walk-forward evaluation of both models on one feature set.
 
     Mirrors the main pipeline: drift corrected and models fitted inside each
-    fold, XGBoost tuned on an inner validation window.
+    fold, XGBoost tuned on an inner validation window. With `keep_errors`, the
+    absolute error of every test row is also returned, for paired tests.
     """
-    rows = []
+    rows, errors = [], []
     for cut, train_df, test_df in walk_forward_splits(
         df, config.CUTOFFS, horizon=config.FORECAST_HORIZON
     ):
@@ -64,12 +80,21 @@ def evaluate(df: pd.DataFrame, feature_cols: list[str], label: str) -> pd.DataFr
         ridge = build_ridge().fit(train_df[feature_cols], y_train)
         xgb_model, _ = fit_xgb(train_df, feature_cols)
         for name, model in [("ridge", ridge), ("xgb", xgb_model)]:
-            s = score(y_test, model.predict(test_df[feature_cols]))
+            pred = model.predict(test_df[feature_cols])
+            s = score(y_test, pred)
             rows.append({
                 "condition": label, "n_features": len(feature_cols), "cutoff": cut,
                 "model": name, "mae": s["mae"], "hist_mean_mae": base_mae,
                 "gain_pct": 100 * (base_mae - s["mae"]) / base_mae,
             })
+            if keep_errors:
+                errors.append(pd.DataFrame({
+                    "condition": label, "model": name, "cutoff": cut,
+                    "keyword": test_df["keyword"].to_numpy(),
+                    "abs_error": np.abs(y_test - pred),
+                }))
+    if keep_errors:
+        return pd.DataFrame(rows), pd.concat(errors, ignore_index=True)
     return pd.DataFrame(rows)
 
 
@@ -168,6 +193,36 @@ def rq2() -> None:
     out.to_csv(os.path.join(OUT_DIR, "rq2_significance.csv"), index=False)
     logger.info(f"RQ2, per-keyword paired comparison:\n{out.to_string(index=False)}")
 
+    shift = ridge_prediction_shift()
+    shift.to_csv(os.path.join(OUT_DIR, "rq2_ridge_shift.csv"))
+    logger.info(f"RQ2, Ridge test minus training mean prediction, by group:\n{shift.round(3)}")
+
+
+def ridge_prediction_shift() -> pd.DataFrame:
+    """Which feature groups move Ridge's mean prediction between training and test rows.
+
+    For a linear model, the mean prediction on the test rows differs from the
+    mean on the training rows by the sum, over features, of each coefficient
+    times the shift in that feature's transformed mean. Summed by group, one
+    row per fold, with the total in the last column.
+    """
+    with open(os.path.join(MODELS_DIR, "features.json")) as f:
+        cols = json.load(f)
+    group = {c: g for g, cs in features.GROUPS.items() for c in cs}
+
+    rows = {}
+    for cut, train_df, test_df in walk_forward_splits(
+        load_features(), config.CUTOFFS, horizon=config.FORECAST_HORIZON
+    ):
+        pipe = joblib.load(os.path.join(MODELS_DIR, f"fold_{cut}.joblib"))["ridge"]
+        prep, ridge = pipe[:-1], pipe[-1]
+        delta = prep.transform(test_df[cols]).mean(0) - prep.transform(train_df[cols]).mean(0)
+        rows[cut] = pd.Series(ridge.coef_ * delta, index=cols).groupby(group).sum()
+
+    out = pd.DataFrame(rows).T.rename_axis("cutoff")
+    out["total"] = out.sum(axis=1)
+    return out
+
 
 # RQ3
 def _highpass(s: pd.Series) -> pd.Series:
@@ -245,6 +300,71 @@ def cycle_signature(raw: pd.DataFrame, period: int = config.CYCLE_LENGTH) -> pd.
     return pd.DataFrame(rows)
 
 
+def simulate_panel(
+    period: int | None = None, n: int = SIM_N_SERIES, seed: int = config.RANDOM_SEED
+) -> pd.DataFrame:
+    """Simulated series in the raw data format, optionally with a cycle of `period` years.
+
+    Each series combines a random linear trend with persistent AR(1) noise, so
+    trends and persistence are present without any cycle. The cycle, when
+    added, has a random phase.
+    """
+    rng = np.random.default_rng(seed)
+    years = np.arange(config.NGRAM_YEAR_START, config.NGRAM_YEAR_END + 1)
+    panels = []
+    for i in range(n):
+        noise = np.zeros(len(years))
+        for t in range(1, len(years)):
+            noise[t] = SIM_AR_COEF * noise[t - 1] + rng.normal(0, SIM_NOISE_SD)
+        trend = rng.normal(0, SIM_TREND_SD) * (years - years[0])
+        cycle = (
+            SIM_CYCLE_AMPLITUDE * np.sin(2 * np.pi * (years - rng.uniform(0, period)) / period)
+            if period else 0
+        )
+        freq = np.exp(-16 + trend + noise + cycle)
+        panels.append(pd.DataFrame({"keyword": f"sim{i}", "year": years, "frequency": freq}))
+    return pd.concat(panels, ignore_index=True)
+
+
+def signature_validation(seed: int = config.RANDOM_SEED) -> pd.DataFrame:
+    """How often the signature appears in simulated series with and without a cycle."""
+    rows = []
+    for label, period in [(f"{config.CYCLE_LENGTH}-year cycle", config.CYCLE_LENGTH),
+                          ("no cycle", None)]:
+        sig = cycle_signature(simulate_panel(period, seed=seed))
+        rows.append({
+            "simulated": label,
+            "n_series": len(sig),
+            "share_with_signature": sig.signature.mean(),
+        })
+    return pd.DataFrame(rows)
+
+
+def ablation_significance(errors: pd.DataFrame) -> pd.DataFrame:
+    """Paired test of each ablation against the full feature set.
+
+    As in RQ2, rows within a keyword are not independent, so each keyword's
+    mean absolute error is the unit, and a Wilcoxon signed-rank test is applied
+    to the paired differences across keywords.
+    """
+    per_kw = errors.groupby(["condition", "model", "keyword"]).abs_error.mean()
+    rows = []
+    for (cond, model), s in per_kw.groupby(level=["condition", "model"], sort=False):
+        if cond == "all features":
+            continue
+        s = s.droplevel(["condition", "model"])
+        full = per_kw.loc[("all features", model)].loc[s.index]
+        diff = s - full
+        rows.append({
+            "condition": cond,
+            "model": model,
+            "median_keyword_change": round(diff.median(), 4),
+            "share_keywords_worse": round((diff > 0).mean(), 3),
+            "wilcoxon_p": stats.wilcoxon(s, full).pvalue,
+        })
+    return pd.DataFrame(rows)
+
+
 def cycle_presence(raw: pd.DataFrame, seed: int = config.RANDOM_SEED) -> pd.DataFrame:
     """For each lag, the share of keywords whose autocorrelation exceeds a no-cycle null.
 
@@ -293,6 +413,10 @@ def rq3() -> None:
         f"{sig.acf_lag10.median():+.3f}, at lag 20 {sig.acf_lag20.median():+.3f}"
     )
 
+    validation = signature_validation()
+    validation.to_csv(os.path.join(OUT_DIR, "rq3_signature_validation.csv"), index=False)
+    logger.info(f"RQ3 signature on simulated series:\n{validation.to_string(index=False)}")
+
     presence = cycle_presence(raw)
     presence.to_csv(os.path.join(OUT_DIR, "rq3_cycle_presence.csv"), index=False)
     p = presence.set_index("lag").share_exceeding_null
@@ -321,15 +445,29 @@ def rq3() -> None:
             (f"without {feat} only", [c for c in features.all_features() if c != feat])
         )
 
-    folds = []
+    folds, errors = [], []
     for label, cols in conditions:
         logger.info(f"RQ3: evaluating {label} ({len(cols)} features)")
-        folds.append(evaluate(df, cols, label))
+        f, e = evaluate(df, cols, label, keep_errors=True)
+        folds.append(f)
+        errors.append(e)
     folds = pd.concat(folds, ignore_index=True)
     summary = summarise(folds)
 
     full = summary[summary.condition == "all features"].set_index("model").mae
     summary["mae_change_vs_all"] = (summary.mae - summary.model.map(full)).round(4)
+
+    full_folds = folds[folds.condition == "all features"].set_index(["cutoff", "model"]).mae
+    worse = folds.mae.to_numpy() > full_folds.loc[list(zip(folds.cutoff, folds.model))].to_numpy()
+    summary = summary.merge(
+        folds.assign(worse=worse).groupby(["condition", "model"], sort=False)
+        .worse.sum().rename("folds_worse_than_all").reset_index(),
+        on=["condition", "model"],
+    )
+    summary = summary.merge(
+        ablation_significance(pd.concat(errors, ignore_index=True)),
+        on=["condition", "model"], how="left",
+    )
     folds.to_csv(os.path.join(OUT_DIR, "rq3_ablation_folds.csv"), index=False)
     summary.to_csv(os.path.join(OUT_DIR, "rq3_ablation.csv"), index=False)
     logger.info(f"RQ3 ablation:\n{summary.to_string(index=False)}")

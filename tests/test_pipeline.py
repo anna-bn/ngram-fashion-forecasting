@@ -183,18 +183,9 @@ def test_inner_split_respects_the_embargo(panel):
 # --- RQ3 cycle test ----------------------------------------------------------
 def make_cycle_panel(period=None, n=30, seed=0):
     """Trending, persistent series, optionally with a cycle of the given period."""
-    rng = np.random.default_rng(seed)
-    years = np.arange(1900, 2020)
-    rows = []
-    for i in range(n):
-        noise = np.zeros(len(years))
-        for t in range(1, len(years)):
-            noise[t] = 0.6 * noise[t - 1] + rng.normal(0, 0.3)
-        trend = rng.normal(0, 0.02) * (years - 1900)
-        cycle = 0.8 * np.sin(2 * np.pi * (years - rng.uniform(0, 20)) / period) if period else 0
-        freq = np.exp(-16 + trend + noise + cycle)
-        rows += [{"keyword": f"kw{i}", "year": y, "frequency": f} for y, f in zip(years, freq)]
-    return pd.DataFrame(rows)
+    from fashion_trends.experiments import simulate_panel
+
+    return simulate_panel(period, n=n, seed=seed)
 
 
 def test_cycle_test_rarely_fires_without_a_cycle():
