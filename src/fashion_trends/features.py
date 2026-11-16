@@ -117,7 +117,7 @@ LOOKBACK: dict[str, float] = {
     "ratio_vs_lag20": 20,
     "diff_vs_lag20": 20,
     # unbounded: expanding or since-inception
-    "autocorr_lag20": 40,  # 40-year rolling correlation at lag 20
+    "autocorr_lag20": 60, # 40-year rolling correlation with the series 20 years earlier
     "drawdown_from_peak": math.inf,
     "sig_z_expanding": math.inf,
     "sig_vs_expanding_mean": math.inf,

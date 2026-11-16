@@ -36,7 +36,7 @@ from .modelling import (
 logger = logging.getLogger(__name__)
 
 OUT_DIR = os.path.join(config.RESULTS_DIR, "experiments")
-WINDOWS = [5, 10, 15, 20, 40]
+WINDOWS = [5, 10, 15, 20, 60]
 
 # RQ3 ablation: single features removed on their own, in addition to whole
 # groups. autocorr_lag20 is the feature that most directly encodes a 20-year
