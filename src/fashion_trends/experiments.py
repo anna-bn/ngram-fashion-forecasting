@@ -3,9 +3,9 @@
   RQ1  input window: evaluate both models on features restricted by lookback
   RQ2  model comparison: paired test of per-keyword error across keywords, and
        which feature groups shift Ridge's predictions on the test rows
-  RQ3  cyclicality: whether a 20-year cycle is present in the series, checked
-       first on simulated series, and whether the cyclicality features add
-       predictive value
+  RQ3  cyclicality: whether a 20-year cycle is present in the series, over the
+       full period and the early period, checked first on simulated series, and
+       whether the cyclicality features add predictive value
 
 RQ1 and RQ3 re-run the full walk-forward evaluation for each condition, with the
 same drift correction and in-fold tuning as the main pipeline, so conditions are
@@ -48,6 +48,9 @@ MIN_NONZERO_SHARE = 0.9   # keywords with values in at least this share of years
 HIGHPASS_WINDOW = 41      # centred rolling mean removed to strip long-run trends
 MAX_LAG = 40
 N_SURROGATES = 500
+# The earliest span where the 41-year centred filter gives values, ending before
+# the weakening of the cycle reported after the 1980s (Zajdela et al., 2026).
+EARLY_PERIOD = (1920, 1979)
 
 # RQ3 simulated series, used to validate the signature check: trending series
 # with persistent AR(1) noise, with and without a cycle.
@@ -263,22 +266,31 @@ def _ar1_surrogates(
     return out
 
 
-def _filtered_series(raw: pd.DataFrame):
+def _filtered_series(raw: pd.DataFrame, window: tuple[int, int] | None = None):
     """Yield (keyword, filtered series, original length) for well-measured keywords.
 
     Each series is log-transformed, interior gaps are interpolated, and long-run
     movement is removed with a high-pass filter, so that trends do not inflate
-    autocorrelation at every lag.
+    autocorrelation at every lag. Keywords are selected and filtered on their
+    full series; `window`, given as (first year, last year), then keeps only the
+    filtered values inside it.
     """
     raw = raw.dropna(subset=["keyword"])
     share = raw.assign(nz=raw.frequency > 0).groupby("keyword").nz.mean()
     for kw in share[share >= MIN_NONZERO_SHARE].index:
         s = raw[raw.keyword == kw].sort_values("year").set_index("year").frequency
         logged = np.log(s.where(s > 0)).interpolate(limit_direction="both")
-        yield kw, _highpass(logged).to_numpy(), len(logged)
+        filtered = _highpass(logged)
+        if window is not None:
+            filtered = filtered.loc[window[0]:window[1]]
+        yield kw, filtered.to_numpy(), len(logged)
 
 
-def cycle_signature(raw: pd.DataFrame, period: int = config.CYCLE_LENGTH) -> pd.DataFrame:
+def cycle_signature(
+    raw: pd.DataFrame,
+    period: int = config.CYCLE_LENGTH,
+    window: tuple[int, int] | None = None,
+) -> pd.DataFrame:
     """Per keyword, whether the autocorrelation shows the signature of a cycle.
 
     A cycle of `period` years makes values half a period apart move in opposite
@@ -286,10 +298,14 @@ def cycle_signature(raw: pd.DataFrame, period: int = config.CYCLE_LENGTH) -> pd.
     is negative at half the period and positive at the full period. Persistence
     without a cycle does not produce this ordering. The check needs no null
     model, which makes it robust to how persistent the series are.
+
+    With `window`, the same keywords are selected and filtered on their full
+    series, and autocorrelation is computed only on the filtered values inside
+    the window, so a cycle confined to part of the period is not diluted.
     """
     half = period // 2
     rows = []
-    for kw, x, _ in _filtered_series(raw):
+    for kw, x, _ in _filtered_series(raw, window):
         acf = _acf(x, period)
         rows.append({
             "keyword": kw,
@@ -326,17 +342,30 @@ def simulate_panel(
     return pd.concat(panels, ignore_index=True)
 
 
+def _period_label(window: tuple[int, int]) -> str:
+    return f"{window[0]} to {window[1]}"
+
+
 def signature_validation(seed: int = config.RANDOM_SEED) -> pd.DataFrame:
-    """How often the signature appears in simulated series with and without a cycle."""
+    """How often the signature appears in simulated series with and without a cycle.
+
+    The same simulated series are scored on their full length and then on
+    EARLY_PERIOD only, giving reference rates for the shorter window. Rows for
+    the early period are labelled with its years and follow the full length rows.
+    """
+    panels = {
+        f"{config.CYCLE_LENGTH}-year cycle": simulate_panel(config.CYCLE_LENGTH, seed=seed),
+        "no cycle": simulate_panel(None, seed=seed),
+    }
     rows = []
-    for label, period in [(f"{config.CYCLE_LENGTH}-year cycle", config.CYCLE_LENGTH),
-                          ("no cycle", None)]:
-        sig = cycle_signature(simulate_panel(period, seed=seed))
-        rows.append({
-            "simulated": label,
-            "n_series": len(sig),
-            "share_with_signature": sig.signature.mean(),
-        })
+    for window in [None, EARLY_PERIOD]:
+        for label, panel in panels.items():
+            sig = cycle_signature(panel, window=window)
+            rows.append({
+                "simulated": f"{label}, {_period_label(window)}" if window else label,
+                "n_series": len(sig),
+                "share_with_signature": sig.signature.mean(),
+            })
     return pd.DataFrame(rows)
 
 
@@ -416,6 +445,17 @@ def rq3() -> None:
     validation = signature_validation()
     validation.to_csv(os.path.join(OUT_DIR, "rq3_signature_validation.csv"), index=False)
     logger.info(f"RQ3 signature on simulated series:\n{validation.to_string(index=False)}")
+
+    early = cycle_signature(raw, window=EARLY_PERIOD)
+    early.to_csv(os.path.join(OUT_DIR, "rq3_cycle_signature_early.csv"), index=False)
+    span = _period_label(EARLY_PERIOD)
+    rates = validation.set_index("simulated").share_with_signature
+    logger.info(
+        f"RQ3 presence, {span}: signature in {early.signature.sum()} of {len(early)} "
+        f"keywords ({early.signature.mean():.1%}); simulated series "
+        f"{rates[f'{config.CYCLE_LENGTH}-year cycle, {span}']:.1%} with a cycle, "
+        f"{rates[f'no cycle, {span}']:.1%} without"
+    )
 
     presence = cycle_presence(raw)
     presence.to_csv(os.path.join(OUT_DIR, "rq3_cycle_presence.csv"), index=False)

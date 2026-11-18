@@ -209,3 +209,17 @@ def test_cycle_test_finds_a_20_year_cycle_at_lag_20():
     share = cycle_presence(make_cycle_panel(period=20)).set_index("lag").share_exceeding_null
     assert share[20] >= 0.8
     assert share[10] <= 0.15
+
+
+def test_cycle_signature_finds_a_cycle_that_ends_in_1980():
+    """A cycle present only before 1980 must show the signature in the early period."""
+    from fashion_trends.experiments import EARLY_PERIOD, SIM_CYCLE_AMPLITUDE, cycle_signature
+
+    panel = make_cycle_panel(n=30)
+    phase = panel.keyword.map(
+        dict(zip(panel.keyword.unique(), np.random.default_rng(0).uniform(0, 20, 30)))
+    )
+    cycle = SIM_CYCLE_AMPLITUDE * np.sin(2 * np.pi * (panel.year - phase) / 20)
+    panel = panel.assign(frequency=panel.frequency * np.exp(cycle.where(panel.year < 1980, 0)))
+
+    assert cycle_signature(panel, window=EARLY_PERIOD).signature.mean() >= 0.8
