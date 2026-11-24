@@ -1,6 +1,7 @@
 # Methodology Overview
 
-**Deliverable D3, Capstone Portfolio Student:** Anna Busari Nasiru (u276920)<br>
+**Deliverable D3, Capstone Portfolio**<br>
+**Student:** Anna Aioola Busari Nasiru (2161613)<br>
 **Supervisor:** dr. Javad Pourmostafa R. Sh.<br>
 **Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/old-keywords) (branch `old-keywords`)<br>
 **Date:** 17 Oct 2026
@@ -15,7 +16,7 @@ It is written so that a reader with access to the source data can reproduce the
 results. It should be read alongside:
 
 - Literature Review: [`docs/literature_review.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/docs/literature_review.md)
-- Exploratory Data Analysis: [`notebooks/EDA.ipynb`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/notebooks/EDA.ipynb)
+- Exploratory Data Analysis (EDA): [`notebooks/EDA.ipynb`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/notebooks/EDA.ipynb)
 - Data documentation: [`data/README.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/data/README.md)
 - Repository overview: [`README.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/README.md)
 
@@ -35,9 +36,9 @@ at a five-year horizon?
 
 |  | Sub-question | Implemented by |
 | --- | --- | --- |
-| RQ1 | How does the length of the historical input window affect predictive performance? | `features.features_for_window()` over 5, 10, 15, 20 and 40 years, and all features |
-| RQ2 | How does a linear baseline (Ridge) compare to a tree-based approach (XGBoost)? | Both fitted on identical folds and feature sets; Wilcoxon signed-rank test on per-keyword error |
-| RQ3 | Is the 20-year cycle present in lexical data, and does it carry predictive value? | Cycle signature per keyword, validated on simulated series; ablation of the cyclicality group and of `autocorr_lag20` alone |
+| RQ1 | How does the length of the historical input window affect predictive performance? | `features.features_for_window()` over 5, 10, 15, 20 and 60 years, and all features |
+| RQ2 | How does a linear baseline (Ridge regression) compare to a tree-based approach (XGBoost)? | Both fitted on identical folds and feature sets; Wilcoxon signed-rank test on per-keyword error |
+| RQ3 | To what extent is the 20-year cycle found in images of women's clothing (Zajdela et al., 2026) present in lexical frequency data, and how much predictive value does it add? | Cycle signature per keyword, validated on simulated series; ablation of the cyclicality group and of `autocorr_lag20` alone |
 
 Each sub-question is answered using the same walk-forward procedure, changing
 only the feature set or the model between conditions.
@@ -52,7 +53,8 @@ only the feature set or the model between conditions.
 
 | Stage | Module | Make target |
 | --- | --- | --- |
-| A, A.1 | `fashion_trends/keyword_generation.py`, `scripts/annotation_agreement.R` | `make keywords` |
+| A | `fashion_trends/keyword_generation.py` | `make keywords` |
+| A.1 | `scripts/annotation_agreement.R` | none (run in R) |
 | B | `fashion_trends/ngram_scraping.py` | `make scrape` |
 | C,D | `fashion_trends/feature_engineering.py`, `features.py` | `make features` |
 | E | `fashion_trends/modelling.py` | `make split` |
@@ -61,8 +63,9 @@ only the feature set or the model between conditions.
 | H | `fashion_trends/modelling.py` | `make results` |
 | I | `fashion_trends/experiments.py` | `make experiments` |
 
-`make all` runs from the committed input data through to results, without an API key. All thresholds are declared in
-`fashion_trends/config.py`, so every parameter referenced below is a named
+`make all` runs from the committed input data through to results, without an application programming interface (API) key. Shared thresholds are declared in
+`fashion_trends/config.py`, model grids and settings in `modelling.py`, and the RQ3
+settings in `experiments.py`, so every parameter referenced below is a named
 constant.
 
 ---
@@ -74,7 +77,7 @@ constant.
 Data were obtained from the Google Books Ngram Viewer JSON endpoint, with parameters fixed in `ngram_scraping.fetch_keyword_timeseries()`: corpus 26 (English 2019), years
 1900 to 2019, `case_insensitive=true`, `smoothing=0`.
 
-Smoothing is deliberately disabled, because the API applies a centered moving
+Smoothing is deliberately disabled, because the API applies a centred moving
 average, so a smoothed value at year *t* would incorporate values from *t+1*
 onward. Since the target is defined at *t+5*, smoothing would place future information inside the predictors.
 
@@ -84,7 +87,7 @@ and 6 did not. The scraped file holds 24,840 rows, 120 years for each keyword.
 
 ### 3.2 Keyword generation
 
-40 keywords per decade across 12 decades were generated with an LLM,
+40 keywords per decade across 12 decades were generated with a large language model (LLM),
 constrained to specific garments documented in that decade and to one or two
 words for Ngram compatibility.
 
@@ -106,15 +109,17 @@ the original list and its scraped frequencies are committed to the repository (�
 
 Because the list is LLM output, a stratified
 random sample of six terms per decade (72 rows, 61 distinct keywords, seed 42)
-was rated independently by three annotators: Jimin Lee, an independent fashion
-designer, Ana Lomidze, a fashion design graduate, and Tanya Naumova, a fashion
-merchandising graduate. None were involved in generating the keyword list. They
-rated each term on two criteria: whether it unambiguously refers to clothing,
-and whether it was a culturally notable trend in its assigned decade.
+was rated independently by three annotators with backgrounds in fashion design
+and merchandising, referred to as Annotators A, B and C. None were involved in
+generating the keyword list. They rated each term on two criteria: whether it
+unambiguously refers to clothing, and whether it was a culturally notable trend
+in its assigned decade. Annotator C marked every term prominent, stating a lack
+of the historical knowledge to judge, so prominence is analysed for Annotators A
+and B only.
 
 | Criterion | Unanimous | Kappa | Gwet’s AC1 |
 | --- | --- | --- | --- |
-| Unambiguous (3 raters) | 83.3% | Fleiss +0.190 (p = 0.005) | **+0.871, 95% CI [0.79, 0.95]** |
+| Unambiguous (3 raters) | 83.3% | Fleiss +0.190 (p = 0.005) | **+0.871, 95% confidence interval (CI) [0.79, 0.95]** |
 | Culturally prominent (2 raters) | 69.4% | Cohen +0.340 (p < 0.001) | **+0.469, 95% CI [0.25, 0.69]** |
 
 Annotators judged terms unambiguous in roughly 92% of responses. With one category dominating, kappa’s chance correction pulls the estimate toward zero even where raters genuinely agree, so Gwet’s AC1 is reported as the primary statistic and kappa alongside it for comparability. Computed in scripts/annotation_agreement.R.
@@ -131,9 +136,9 @@ Two checks compare the frequency signal with the annotators' prominence ratings 
 The first compares frequency levels across terms. Mean frequency during each
 term's assigned decade is compared between terms rated prominent and not
 prominent, using a two-sided Mann-Whitney U test. For both annotators, terms rated
-not prominent have the higher median frequency (Lomidze: log10 frequency −6.34 against
-−7.81, n = 12 and 57, p = 0.021; Lee: −7.21 against −7.91, n = 31 and 38,
-p = 0.068). Three rows with zero frequency throughout their decade are excluded.
+not prominent have the higher median frequency (Annotator A: log10 frequency −7.21 against
+−7.91, n = 31 and 38, p = 0.068; Annotator B: −6.34 against −7.81, n = 12 and 57,
+p = 0.021). Three rows with zero frequency throughout their decade are excluded.
 
 The second checks timing within each term. For the 34 terms rated prominent by
 both annotators, the year of highest frequency, smoothed over nine years, is
@@ -141,19 +146,19 @@ compared with the midpoint of the assigned decade. 35% peak within ten years of
 that midpoint, against 16% when decades are shuffled between terms (10,000
 permutations, p = 0.001). The median peak falls 20 years after the midpoint.
 
-The checks are run with `[make validity / section X of notebooks/EDA.ipynb]`.
+These checks are run separately and are not part of the `make` pipeline.
 
 ### 3.5 Descriptive characteristics
 
-Full exploratory analysis is in [`notebooks/EDA.ipynb`](../notebooks/EDA.ipynb). The findings that bear on methodological choices are summarised here.
+Full exploratory analysis is in [`notebooks/EDA.ipynb`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/notebooks/EDA.ipynb). The findings that bear on methodological choices are summarised here.
 
-Nonzero frequencies span 6.5 orders of magnitude, from 2.7e-11 to 9.4e-05. The interquartile range spans a factor of 222, from 1.9e-09 to 4.2e-07, so the spread is not driven by a few outliers.
+Nonzero frequencies span 6.5 orders of magnitude, from 2.7e-11 to 9.4e-05. The interquartile range (IQR) spans a factor of 222, from 1.9e-09 to 4.2e-07, so the spread is not driven by a few outliers.
 
 ![*Figure 2: Mean frequency per keyword, sorted. There is no natural grouping into common and rare terms.*](methodology_overview/keyword_levels.png)
 
 *Figure 2: Mean frequency per keyword, sorted. There is no natural grouping into common and rare terms.*
 
-The standard deviation of log frequency between keywords is 3.6 times that within keywords. Features that encode level therefore carry more information about which term a row describes than about how that term is moving, while the target, being a ratio, is indifferent to level. This mismatch is examined in §7.3.
+The standard deviation (SD) of log frequency between keywords is 3.6 times that within keywords. Features that encode level therefore carry more information about which term a row describes than about how that term is moving, while the target, being a ratio, is indifferent to level. This mismatch is examined in §7.3.
 
 Finally, zeros account for 17.6% of observations. Of these, 30% are leading, meaning the term had not yet entered use, and 70% interspersed, meaning the term sits close to the corpus detection threshold; seven are trailing.
 
@@ -186,9 +191,9 @@ same series: 35 pairs correlate above 0.99. Attribution to a single column is th
 
 ### 4.3 Missing values
 
-`NaN` denotes a quantity that cannot be computed from the available history, and is distinct from a frequency of zero. XGBoost handles missing values natively and receives the feature matrix unaltered. Ridge requires complete input, so median imputation is applied inside the cross-validation loop, with imputation values estimated from training rows alone. The median is used rather than the mean because several features are right-skewed.
+`NaN` denotes a quantity that cannot be computed from the available history, and is distinct from a frequency of zero. XGBoost handles missing values natively and receives the feature matrix unaltered. Ridge requires complete input, so median imputation is fitted within each training fold, with imputation values estimated from training rows alone. The median is used rather than the mean because several features are right-skewed.
 
-Missingness is concentrated in the long-window features. `autocorr_lag20`, for example, requires forty years of history and is undefined for 45.5% of rows. This constrains RQ3, since nearly half the sample cannot inform the cyclicality question. See Section 7 of `notebooks/EDA.ipynb`.
+Missingness is concentrated in the long-window features. `autocorr_lag20`, for example, requires sixty years of history and is undefined for 45.5% of rows. This constrains RQ3, since nearly half the sample cannot inform the cyclicality question. See [EDA §7](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/notebooks/EDA.ipynb#7-features-missingness-and-redundancy).
 
 ### 4.4 Target
 
@@ -198,7 +203,7 @@ target_log_5 = log( frequency[t+5] / frequency[t] )
 
 The log ratio is symmetric in a way percentage change is not, which matters
 because the model is scored on absolute error in both directions. A percentage
-target is retained for interpretation and is never used for fitting. The distribution is sharply peaked with long thin tails, with an interquartile range of −0.149 to 0.293. 57.0% of observations are positive before the correction described in §5.2.
+target is retained for interpretation and is never used for fitting. The distribution is sharply peaked with long thin tails, with an IQR of −0.149 to 0.293. 57.0% of observations are positive before the correction described in §5.2.
 
 ![Figure 3. Distribution of `target_log_5`, with counts on a linear and a logarithmic axis.](methodology_overview/target_distribution.png)
 
@@ -252,20 +257,20 @@ cutoff + 6.
 | 1995 | 14,693 | 2001–2005 | 912 |
 | 2000 | 15,602 | 2006–2010 | 914 |
 
-A 2005 cutoff was evaluated and excluded, since the shared component changes direction during its test window and the projection fails. Both are discussed in §5.2.
+A 2005 cutoff was evaluated and excluded, since the shared component changes direction during its test window and the projection described in §5.2 then fails.
 
 ### 5.2 Removing the shared component
 
 The mean five-year change across all keywords varies systematically over time.
-If changes were independent across terms, the yearly mean would vary with a
-standard deviation of approximately 0.048 given the number of keywords observed
-per year. However, the observed standard deviation is 0.125, roughly 2.6 times larger,
+If changes were independent across terms, the yearly mean would vary with an
+SD of approximately 0.048 given the number of keywords observed
+per year. However, the observed SD is 0.125, roughly 2.6 times larger,
 indicating a component shared across keywords rather than sampling variation.
 
 Part of that component is a property of the corpus rather than of fashion. Ten
 words unrelated to clothing (chair, window, river, Tuesday, bread, mountain,
 letter, garden, bridge, morning) show a similar pattern over the same period,
-correlating with the fashion series at 0.60 (see Figure 4). But, amplitudes differ substantially, so the corpus-wide component accounts for only part of the variation.
+correlating with the fashion series at 0.60 (see Figure 4). However, the amplitudes differ substantially, so the corpus-wide component accounts for only part of the variation.
 
 ![Figure 4: Yearly mean of `target_log_5` for fashion keywords and for ten unrelated control words.](methodology_overview/shared_component.png)
 
@@ -294,8 +299,9 @@ regardless of absolute error.
 | Ridge regression | Linear baseline. Regularisation is required because the engineered features are near-collinear by construction. |
 | XGBoost | Strong on structured tabular data and handles `NaN` natively, avoiding imputation of long-window features. |
 
-Ridge tunes `alpha` over a 25-point logarithmic grid inside each training fold
-via `RidgeCV`. XGBoost is fitted with `reg:absoluteerror`, so the training
+Ridge is fitted as a pipeline of median imputation (§4.3), standardisation and
+`RidgeCV`, all within each training fold, with `alpha` tuned over a 25-point
+logarithmic grid from 0.01 to 10,000. XGBoost is fitted with `reg:absoluteerror`, so the training
 objective matches the reporting metric. Its tree depth (3, 4 or 6) and minimum
 child weight (10, 20 or 50) are selected on an inner validation window: the last
 five years of the fold's training rows, separated from the inner training rows by
@@ -307,13 +313,13 @@ The selected settings are written to `results/models/tuning.csv` (§7.4).
 
 ### 6.2 Metrics
 
-MAE is the primary evaluation metric, since the target is heavy-tailed and the extremes are not predictable from the available features. MSE and R² are reported for comparability with the forecasting literature.
+Mean absolute error (MAE) is the primary evaluation metric, since the target is heavy-tailed and the extremes are not predictable from the available features. Mean squared error (MSE) and R² are reported for comparability with the forecasting literature.
 
 Directional accuracy is secondary and is reported against the observed
 majority-class rate rather than against 50%, since the corrected target is not
 balanced within every fold.
 
-Performance is computed per fold and reported as a mean with the spread across folds, rather than pooled across all test rows. Since each keyword contributes up to 120 rows, per-keyword error is reported alongside.
+Performance is computed per fold and reported as a mean with the spread across folds, rather than pooled across all test rows. Since each keyword contributes up to 30 test rows, per-keyword error is reported alongside.
 
 ### 6.3 Experiments for the research questions
 
@@ -324,34 +330,44 @@ drift correction and both models fitted inside each fold, so conditions differ o
 in their features.
 
 **RQ1.** Each feature's lookback is declared in the registry (§4.2). Conditions keep
-only the features with a lookback of at most 5, 10, 15, 20 or 40 years, giving 9,
+only the features with a lookback of at most 5, 10, 15, 20 or 60 years, giving 9,
 18, 22, 31 and 32 features, against 38 for all features. `autocorr_lag20` is the
-only feature with a 40-year lookback, and the six features without a bound
-(expanding or since-inception) enter only with all features.
+only feature with a 60-year lookback, and the six features without a bound
+(expanding or since-inception) enter only with all features. Because the conditions
+differ in both lookback and number of features, the comparison does not isolate
+history length on its own.
 
-**RQ2.** Each keyword's mean absolute error over all its test rows is the unit of
-comparison, since rows within a keyword are not independent. Paired differences
-between models are tested with a Wilcoxon signed-rank test across the 183
-keywords. `ridge_prediction_shift()` splits the difference between Ridge's mean
-prediction on the test and training rows into contributions per feature group.
+**RQ2.** Each keyword's MAE over all its test rows is the unit of comparison, since
+rows within a keyword are not independent. Paired differences between models are
+tested with a Wilcoxon signed-rank test across the 183 keywords.
+`ridge_prediction_shift()` splits the difference between Ridge's mean prediction on
+the test and training rows into contributions per feature group, to show which
+groups shift its predictions between training and test years.
 
-**RQ3, presence.** The 128 keywords with a nonzero value in at least 90% of years
-are log-transformed, with interior gaps interpolated, and a centred 41-year
-rolling mean is removed so that long-run trends do not inflate autocorrelation at
-every lag. A 20-year cycle makes values ten years apart move in opposite directions
-and values twenty years apart move together, so a keyword shows the cycle
-signature when its autocorrelation is negative at lag 10 and positive at lag 20
-(`cycle_signature()`). The check needs no null model. It is validated on 1,000
-simulated series with a random linear trend and AR(1) noise (coefficient 0.6),
-with and without a 20-year cycle of amplitude 0.8 on the log scale and random
-phase (`simulate_panel()`, `signature_validation()`). An AR(1) null was also
-compared lag by lag (`cycle_presence()`), but it did not fit the real series,
-which are more persistent than AR(1) at short lags, so it is not used as evidence.
+**RQ3, presence.** The 128 keywords with a nonzero frequency in at least 90% of years
+are log-transformed, with interior gaps interpolated, and a centred 41-year rolling
+mean is removed so that long-run trends do not inflate autocorrelation at every
+lag. A 20-year cycle makes values ten years apart move in opposite directions and
+values twenty years apart move together, so a keyword shows the cycle signature
+when its autocorrelation is negative at lag 10 and positive at lag 20
+(`cycle_signature()`). The check needs no null model. A lag profile comparing each
+keyword with first-order autoregressive (AR(1)) surrogates (`cycle_presence()`) is also produced, but the real
+series are more persistent than AR(1) at short lags, so it is used descriptively
+only. The signature check is validated on 1,000 simulated series with a random
+linear trend and AR(1) noise (coefficient 0.6), with
+and without a 20-year cycle of amplitude 0.8 on the log scale and random phase
+(`simulate_panel()`, `signature_validation()`).
+
+To check whether a cycle that weakened after the 1980s (Zajdela et al., 2026) is
+diluted over the full series, the signature is also computed on the filtered values
+from 1920 to 1979 only (`EARLY_PERIOD`), with reference rates from the same
+simulated series. Near 1979 the centred filter draws on values up to 1999.
 
 **RQ3, predictive value.** Each feature group is removed in turn, and
 `autocorr_lag20` on its own. Each condition is compared with the full feature set
-by the number of folds in which it is worse, and by a Wilcoxon signed-rank test
-on per-keyword error, as in RQ2 (`ablation_significance()`).
+by the number of folds in which it is worse, and by a Wilcoxon signed-rank test on
+per-keyword error, as in RQ2 (`ablation_significance()`). *p*-values are not
+corrected for the 14 comparisons.
 
 ---
 
@@ -375,8 +391,8 @@ aggregates. `make experiments` writes the research question results to
 | 2000 | 0.2775 | 0.3170 | −14.2% | 0.2675 | +3.6% |
 | **Mean** | **0.2974** | **0.3383** | **−13.8%** | **0.2724** | **+7.9%** |
 
-XGBoost beats the historical mean in five of six folds and Ridge in none, with a
-standard deviation of the gain across folds of 7.4 and 5.0 percentage points.
+XGBoost beats the historical mean in five of six folds and Ridge in none, with an
+SD of the gain across folds of 7.4 and 5.0 percentage points.
 Naive persistence (MAE 0.2982) performs almost the same as the historical mean.
 R² is 0.111 for XGBoost and −0.128 for Ridge. Directional accuracy is 62.1% for
 XGBoost and 50.6% for Ridge, against a majority-class rate of 62.7%. Per-keyword
@@ -400,16 +416,16 @@ lifecycle group in the earlier folds and the position group in the later ones,
 partly offset by the cyclicality group. Within the lifecycle group,
 `years_since_first_appearance` rises by one each year, so its values are higher in
 every test window than in the training rows. Spread is similar across folds, with
-outliers reaching roughly ±3 in each, so no single fold accounts for the overall
-error.
+the largest absolute errors between about 1.8 and 3.3 per fold, so no single fold
+accounts for the overall error.
 
 Restricting the features to five-year lookbacks brings Ridge level with the
-baseline (+0.9%, §7.5), and so does removing the position group (+0.2%, §7.5). A
-robust loss, evaluated on the replacement keyword list (§3.2), did not.
+baseline (+0.9%, §7.5), and so does removing the position group (MAE 0.2969, +0.2%;
+`rq3_ablation.csv`).
 
 ### 7.3 Pooled versus within-keyword structure
 
-Correlations between features and the target are near zero when computed across all keywords at once: −0.04 for `sig_t`. Computed within each keyword and then averaged, they reach −0.27 for `sig_t`, with an absolute value above 0.2 in 119 of 183 keywords (Section 8 of `notebooks/EDA.ipynb`). The relationship is therefore present in most terms but disappears when they are pooled, because the baseline differences described in §3.5 dominate.
+Correlations between features and the target are near zero when computed across all keywords at once: −0.04 for `sig_t`. Computed within each keyword and then averaged, they reach −0.27 for `sig_t`, with an absolute value above 0.2 in 119 of 183 keywords ([EDA §8](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/old-keywords/notebooks/EDA.ipynb#8-features-vs-target)). The relationship is therefore present in most terms but disappears when they are pooled, because the baseline differences described in §3.5 dominate.
 
 ### 7.4 Comparison model
 
@@ -439,10 +455,10 @@ the test windows.
 | 10 years | 18 | 0.3295 | −10.8% | 0.2892 | +2.7% | 3 |
 | 15 years | 22 | 0.3316 | −11.5% | 0.2891 | +2.8% | 3 |
 | 20 years | 31 | 0.3277 | −10.2% | 0.2888 | +2.9% | 5 |
-| 40 years | 32 | 0.3270 | −9.9% | 0.2813 | +5.3% | 6 |
+| 60 years | 32 | 0.3270 | −9.9% | 0.2813 | +5.3% | 6 |
 | All | 38 | 0.3383 | −13.8% | 0.2724 | +7.9% | 5 |
 
-The step from 20 to 40 years adds only `autocorr_lag20` and lowers XGBoost's error
+The step from 20 to 60 years adds only `autocorr_lag20` and lowers XGBoost's error
 in all six folds (`rq1_window_folds.csv`).
 
 **RQ2: model comparison.** Paired per-keyword comparison across 183 keywords
@@ -458,7 +474,11 @@ in all six folds (`rq1_window_folds.csv`).
 cycle signature, with median autocorrelation of −0.02 at lag 10 and −0.11 at lag
 20 (`rq3_cycle_signature.csv`). Among the simulated series, the signature appears
 in 100% of those with a 20-year cycle and in 30.4% of those without one
-(`rq3_signature_validation.csv`).
+(`rq3_signature_validation.csv`). Restricted to 1920 to 1979 (§6.3), 21 of the 128
+keywords (16.4%) show the signature, against 99.9% of simulated series with a
+cycle and 30.5% of those without (`rq3_cycle_signature_early.csv`). Nine keywords
+show it in both periods, three in the full series only and 12 in the early period
+only.
 
 **RQ3: predictive value.** Change in mean MAE when features are removed, folds in
 which the model is worse, share of keywords with higher error, and the Wilcoxon

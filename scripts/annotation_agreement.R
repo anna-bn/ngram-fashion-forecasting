@@ -5,29 +5,29 @@ library(irr)
 library(irrCAC)
 library(readxl)
 
-ana     <- read_excel("data/annotation_ana.xlsx")
-jimin   <- read_excel("data/annotation_JIMINLEE.xlsx")
-tatiana <- read_excel("data/annotation_tatiana.xlsx")
+ann_a <- read_excel("data/annotation_A.xlsx")
+ann_b <- read_excel("data/annotation_B.xlsx")
+ann_c <- read_excel("data/annotation_C.xlsx")
 
 # Ambiguity
 clean <- function(x) ifelse(grepl("^yes", tolower(trimws(x))), "YES", "NO")
 
 unamb <- data.frame(
-  ana     = clean(ana$unambiguous),
-  jimin   = clean(jimin$unambiguous),
-  tatiana = clean(tatiana$unambiguous)
+  a = clean(ann_a$unambiguous),
+  b = clean(ann_b$unambiguous),
+  c = clean(ann_c$unambiguous)
 )
 
 agree(unamb)                  # unanimous agreement
 kappam.fleiss(unamb)          # Fleiss' kappa, with z and p
 gwet.ac1.raw(unamb)           # AC1, with standard error and 95% CI
 
-kappa2(unamb[, c(1, 2)])      # ana vs jimin
-kappa2(unamb[, c(1, 3)])      # ana vs tatiana
-kappa2(unamb[, c(2, 3)])      # jimin vs tatiana
+kappa2(unamb[, c(1, 2)])      # A vs B
+kappa2(unamb[, c(1, 3)])      # A vs C
+kappa2(unamb[, c(2, 3)])      # B vs C
 
-# Prominence
-prom <- data.frame(ana$culturally_prominent, jimin$culturally_prominent)
+# Prominence (Annotators A and B)
+prom <- data.frame(ann_a$culturally_prominent, ann_b$culturally_prominent)
 
 agree(prom)
 kappa2(prom)

@@ -44,7 +44,7 @@ WINDOWS = [5, 10, 15, 20, 60]
 SINGLE_FEATURE_ABLATIONS = ["autocorr_lag20"]
 
 # RQ3 presence test
-MIN_NONZERO_SHARE = 0.9   # keywords with values in at least this share of years
+MIN_NONZERO_SHARE = 0.9   # keywords with a nonzero frequency in at least this share of years
 HIGHPASS_WINDOW = 41      # centred rolling mean removed to strip long-run trends
 MAX_LAG = 40
 N_SURROGATES = 500
@@ -517,7 +517,7 @@ def rq3() -> None:
         colors = ["C1" if ("cyclicality" in c or "autocorr" in c) else "C0" for c in s.condition]
         ax.barh(s.condition, s.mae_change_vs_all, color=colors)
         ax.axvline(0, color="k", lw=0.8)
-        ax.set_xlabel("change in XGBoost MAE when group removed (positive = group helps)")
+        ax.set_xlabel("change in XGBoost MAE when features are removed (positive = they helped)")
 
     _plot(os.path.join(OUT_DIR, "rq3_ablation.png"), draw_ablation)
     logger.info(f"Wrote RQ3 results to '{OUT_DIR}'")
