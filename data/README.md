@@ -1,7 +1,7 @@
 # Data
 
 `keywords_raw_1900_2019.csv` and `raw_ngram_frequencies.csv` are committed, so
-`make all` runs from them without an API key. Every other file here is produced by
+`make all` runs from them without an application programming interface (API) key. Every other file here is produced by
 the pipeline in `src/fashion_trends/` and can be rebuilt. See the root README for
 how to regenerate the inputs.
 
@@ -13,18 +13,18 @@ reproduce it, since the output depends on a hosted model that may change.
 ## Pipeline order
 
 ```
-keywords_raw_1900_2019.csv        stage 1  (LLM generation)
-  ├─> annotation_sheet_template.csv        (stratified sample for validation)
-  └─> raw_ngram_frequencies.csv   stage 2  (Google Books Ngram API)
-        ├─> ngram_failed_keywords.csv      (keywords the API returned nothing for)
-        └─> master_features.csv   stage 3  (feature engineering)
+keywords_raw_1900_2019.csv        stage A     (large language model)
+  ├─> annotation_sheet_template.csv           (stratified sample, stage A.1)
+  └─> raw_ngram_frequencies.csv   stage B     (Google Books Ngram API)
+        ├─> ngram_failed_keywords.csv         (keywords the API returned nothing for)
+        └─> master_features.csv   stages C, D (feature engineering)
 ```
 
 ---
 
 ## `keywords_raw_1900_2019.csv`
 
-Fashion keywords generated per decade by an LLM.
+Fashion keywords generated per decade by a large language model.
 
 | Column | Type | Description |
 |---|---|---|
@@ -32,10 +32,11 @@ Fashion keywords generated per decade by an LLM.
 | `id` | int | Row number within the decade (1–40), assigned by the model |
 | `keyword` | str | The fashion term |
 
-**Source**: generated with `openai/gpt-oss-120b` via the Groq API at
-`temperature=0`, 40 keywords per decade across 12 decades (1900–2019). The
-prompt constrains terms to specific garments documented in the decade, limits
-length to 1–2 words for Ngram compatibility, and excludes generic umbrella
+**Source**: generated with `qwen/qwen3.8-27b` via the Groq API at
+`temperature=0`, with 40 keywords requested per decade across 12 decades (1900 to
+2019). Six decades returned 39, giving 474 rows and 213 unique terms. The prompt
+constrains terms to specific garments documented in the decade, limits length to
+one or two words for Ngram compatibility, and excludes generic umbrella
 words. See the full prompt in `src/fashion_trends/keyword_generation.py`.
 
 **Reproducibility note**: the keyword set depends on the model and generation
@@ -57,22 +58,27 @@ Stratified random sample drawn for human validation. 6 keywords per decade,
 
 See annotator guidelines in `docs/annotation_guidelines.docx`.
 
+The completed sheets from the three annotators are `annotation_A.xlsx`,
+`annotation_B.xlsx` and `annotation_C.xlsx`. They are not committed.
+`scripts/annotation_agreement.R` reads them and reports the agreement given in
+the methodology overview (§3.3). Annotator C marked every term prominent, so the
+prominence agreement uses Annotators A and B only.
+
 ## `raw_ngram_frequencies.csv`
 
-Yearly normalized frequencies scraped from the Google Books Ngram API.
+Yearly normalised frequencies scraped from the Google Books Ngram API.
 
 | Column | Type | Description |
 |---|---|---|
 | `keyword` | str | Lowercased, stripped fashion term |
-| `year` | int | Observation year, 1900–2019 |
-| `frequency` | float | Normalized frequency in the corpus that year |
+| `year` | int | Observation year, 1900 to 2019 |
+| `frequency` | float | Normalised frequency in the corpus that year |
 
 **Source**: Google Books Ngram Viewer, corpus 26 (English 2019),
 `smoothing=0`, `case_insensitive=true`.
 
-The file holds 31,440 rows. One keyword was returned blank by the generation
-model; its 120 rows are dropped with a warning during feature engineering, leaving
-31,320 rows across 261 keywords.
+The file holds 24,840 rows across 207 keywords, the 207 of the 213 generated
+terms that returned a series.
 
 ## `ngram_failed_keywords.csv`
 
@@ -91,7 +97,7 @@ Key columns:
 | Column | Description |
 |---|---|
 | `keyword`, `year` | Identifiers |
-| `frequency` | Raw normalized frequency at year *t* |
+| `frequency` | Raw normalised frequency at year *t* |
 | `sig_t` | `log1p(frequency)`, the base signal all features are built on |
 | `target_log_5` | Five-year log ratio: `log(frequency[t+5] / frequency[t])` |
 | `target_pct_5` | Percentage change, for interpretation only |
@@ -124,13 +130,14 @@ Each feature's group and lookback window are declared in `src/fashion_trends/fea
 **Filtering applied** (thresholds in `src/fashion_trends/config.py`):
 
 1. Rows with an undefined target. The target is a ratio, so it has no value when
-   the frequency is zero at *t* or at *t+5*. This removes 10,371 rows.
+   the frequency is zero at *t* or at *t+5*. This removes 6,152 rows: 4,369 with zero frequency at *t*,
+   1,023 whose outcome falls after 2019, and 760 where the term disappears.
 2. Rows whose frequency at *t* falls below `NOISE_FLOOR`. This is set to 0, so no
    rows are removed on this basis.
 3. Keywords contributing fewer than `MIN_ROWS_PER_KEYWORD` labelled rows, since
-   they cannot span the walk-forward folds. This removes 1,091 rows.
+   they cannot span the walk-forward folds. This removes 530 rows across 24 keywords.
 
-The modelling table holds 19,858 rows across 209 keywords.
+The modelling table holds 18,158 rows across 183 keywords.
 
 Running `make features` prints the row count removed at each step.
 
