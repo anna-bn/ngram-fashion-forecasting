@@ -1,9 +1,11 @@
 # Methodology Overview
 
-**Deliverable D3, Capstone Portfolio**<br>
-**Student:** Anna Aioola Busari Nasiru (2161613)<br>
+**Study:** Forecasting Fashion Macro-Trend Trajectories: A regression study using
+longitudinal Google Books corpus frequency signals<br>
+**Student:** Anna Busari Nasiru (2161613)<br>
 **Supervisor:** dr. Javad Pourmostafa R. Sh.<br>
-**Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/main) (branch `main`)<br>
+**Panel members:** dr. Federico Zamberlan, dr. Willem van der Deijl-Kloeg <br>
+**Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/main)<br>
 **Date:** 17 Oct 2026
 
 ---
@@ -11,7 +13,7 @@
 ## Purpose of this document
 
 This Methodology Overview documents the implementation of the machine learning
-pipeline for this capstone project and the reasoning behind each methodological choice.
+pipeline for this project and the reasoning behind each methodological choice.
 It is written so that a reader with access to the source data can reproduce the
 results. It should be read alongside:
 
@@ -93,17 +95,12 @@ words for Ngram compatibility.
 
 The list was generated with `qwen/qwen3.8-27b` at `temperature=0`, producing 474
 rows covering 213 unique terms. This list is used throughout the project, including
-the human validation described in §3.3. When the pipeline was re-run end-to-end to
-verify reproducibility, the same model and settings produced degenerate output for
-one decade, repeating a single token for most of the requested keywords. A
-replacement list generated with `openai/gpt-oss-120b` (463 rows, 268 unique terms)
-was used for a time, and the original list was then restored because it is the one
-the annotators validated.
-
-`temperature=0` makes sampling deterministic within a single request, but the
-output still depends on the hosted model behaving consistently, which this case
-shows cannot be assumed. Regenerating the list therefore does not reproduce it, so
-the original list and its scraped frequencies are committed to the repository (§8).
+the human validation described in §3.3. `temperature=0` makes sampling deterministic 
+within a single request, but the output still depends on the hosted model behaving 
+consistently. This case shows that consistency cannot be assumed, as regenerating the list 
+during an end-to-end re-run, to verify reproducibility of the pipeline, failed to reproduce 
+it. For this reason, the original list and its scraped frequencies are committed to 
+the repository, and the issue is addressed as part of the limitations of the study (§8).
 
 ### 3.3 Human validation of the keyword list
 
@@ -126,31 +123,23 @@ Annotators judged terms unambiguous in roughly 92% of responses. With one catego
 
 The ambiguity result validates the keyword list. Prominence agreement is weaker, but prominence was collected as a descriptive check rather than an inclusion filter, so it does not affect which terms enter the modelling sample.
 
-All 61 annotated terms are in the keyword list in use, so the validation applies
-to that list directly.
 
 ### 3.4 Construct validity
 
-Two checks compare the frequency signal with the annotators' prominence ratings (§3.3).
-
-The first compares frequency levels across terms. Mean frequency during each
+Two checks compare the frequency signal with the annotators' prominence ratings (§3.3). The first compares frequency levels across terms. Mean frequency during each
 term's assigned decade is compared between terms rated prominent and not
 prominent, using a two-sided Mann-Whitney U test. For both annotators, terms rated
 not prominent have the higher median frequency (Annotator A: log10 frequency −7.21 against
 −7.91, n = 31 and 38, p = 0.068; Annotator B: −6.34 against −7.81, n = 12 and 57,
-p = 0.021). Three rows with zero frequency throughout their decade are excluded.
-
-The second checks timing within each term. For the 34 terms rated prominent by
+p = 0.021). Three rows with zero frequency throughout their decade are excluded. The second checks timing within each term. For the 34 terms rated prominent by
 both annotators, the year of highest frequency, smoothed over nine years, is
 compared with the midpoint of the assigned decade. 35% peak within ten years of
 that midpoint, against 16% when decades are shuffled between terms (10,000
-permutations, p = 0.001). The median peak falls 20 years after the midpoint.
-
-These checks are run separately and are not part of the `make` pipeline.
+permutations, p = 0.001). The median peak falls 20 years after the midpoint. These checks are run separately and are not part of the `make` pipeline.
 
 ### 3.5 Descriptive characteristics
 
-Full exploratory analysis is in [`notebooks/EDA.ipynb`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb). The findings that bear on methodological choices are summarised here.
+The findings that have an impact on methodological choices are summarised here. Please find the full exploratory analysis in [EDA](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb). 
 
 Nonzero frequencies span 6.5 orders of magnitude, from 2.7e-11 to 9.4e-05. The interquartile range (IQR) spans a factor of 222, from 1.9e-09 to 4.2e-07, so the spread is not driven by a few outliers.
 
@@ -329,22 +318,21 @@ RQ3 ablation re-run the full walk-forward procedure for each condition, with the
 drift correction and both models fitted inside each fold, so conditions differ only
 in their features.
 
-**RQ1.** Each feature's lookback is declared in the registry (§4.2). Conditions keep
+- **RQ1:** Each feature's lookback is declared in the registry (§4.2). Conditions keep
 only the features with a lookback of at most 5, 10, 15, 20 or 60 years, giving 9,
 18, 22, 31 and 32 features, against 38 for all features. `autocorr_lag20` is the
 only feature with a 60-year lookback, and the six features without a bound
 (expanding or since-inception) enter only with all features. Because the conditions
 differ in both lookback and number of features, the comparison does not isolate
 history length on its own.
-
-**RQ2.** Each keyword's MAE over all its test rows is the unit of comparison, since
+- **RQ2:** Each keyword's MAE over all its test rows is the unit of comparison, since
 rows within a keyword are not independent. Paired differences between models are
 tested with a Wilcoxon signed-rank test across the 183 keywords.
 `ridge_prediction_shift()` splits the difference between Ridge's mean prediction on
 the test and training rows into contributions per feature group, to show which
 groups shift its predictions between training and test years.
-
-**RQ3, presence.** The 128 keywords with a nonzero frequency in at least 90% of years
+- **RQ3** is split into two stages:
+    - (a) To test presence, the 128 keywords with a nonzero frequency in at least 90% of years
 are log-transformed, with interior gaps interpolated, and a centred 41-year rolling
 mean is removed so that long-run trends do not inflate autocorrelation at every
 lag. A 20-year cycle makes values ten years apart move in opposite directions and
@@ -357,13 +345,11 @@ only. The signature check is validated on 1,000 simulated series with a random
 linear trend and AR(1) noise (coefficient 0.6), with
 and without a 20-year cycle of amplitude 0.8 on the log scale and random phase
 (`simulate_panel()`, `signature_validation()`).
-
 To check whether a cycle that weakened after the 1980s (Zajdela et al., 2026) is
 diluted over the full series, the signature is also computed on the filtered values
 from 1920 to 1979 only (`EARLY_PERIOD`), with reference rates from the same
 simulated series. Near 1979 the centred filter draws on values up to 1999.
-
-**RQ3, predictive value.** Each feature group is removed in turn, and
+    - (b) To test predictive value, each feature group is removed in turn, and
 `autocorr_lag20` on its own. Each condition is compared with the full feature set
 by the number of folds in which it is worse, and by a Wilcoxon signed-rank test on
 per-keyword error, as in RQ2 (`ablation_significance()`). *p*-values are not
@@ -470,7 +456,7 @@ in all six folds (`rq1_window_folds.csv`).
 | XGBoost vs historical mean | 72.1% | −0.018 | < 0.001 |
 | Ridge vs historical mean | 37.2% | +0.024 | < 0.001 |
 
-**RQ3: presence.** Of the 128 well-measured keywords, 12 (9.4%) show the 20-year
+**RQ3, presence:** Of the 128 well-measured keywords, 12 (9.4%) show the 20-year
 cycle signature, with median autocorrelation of −0.02 at lag 10 and −0.11 at lag
 20 (`rq3_cycle_signature.csv`). Among the simulated series, the signature appears
 in 100% of those with a 20-year cycle and in 30.4% of those without one

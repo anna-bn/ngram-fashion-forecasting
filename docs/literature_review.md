@@ -1,30 +1,21 @@
 # Literature Review
 
-**Forecasting Fashion Macro-Trend Trajectories: A regression study using
-longitudinal Google Books corpus frequency signals**
-
-Anna Aioola Busari Nasiru
-
-Student number: 2161613<br>
-Data Science & Society<br>
-Department of Cognitive Science and Artificial Intelligence<br>
-Tilburg University<br>
-880509-M-12, Final Project / Data Science in Action<br>
-Dr. Javad Pourmostafa R. Sh.<br>
-29 Sept 2026<br>
-992 words<br>
+**Study:** Forecasting Fashion Macro-Trend Trajectories: A regression study using
+longitudinal Google Books corpus frequency signals<br>
+**Student:** Anna Aioola Busari Nasiru (2161613)<br>
+**Supervisor:** dr. Javad Pourmostafa R. Sh.<br>
+**Panel members:** dr. Willem van der Deijl-Kloeg, dr. Federico Zamberlan<br>
+**Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/main)<br>
+**Date:** 29 Sept 2026<br>
+**Word count:** 800
 
 ---
 
 ## 1. Problem statement
 
-Secondhand fashion has become the strongest circular solution for textiles, so aligning pricing strategies with customer expectations to enhance engagement and sales performance is more crucial than ever (Dissanayake, 2026). Because most secondhand purchases are driven by fashionability (Ferraro et al., 2016), a garment's trend trajectory is a valuable metric for pricing strategies, which non-professional sellers have little access to (Kuwahara, 2026). Existing fashion forecasting models rely on transactional datasets that are sparse before the 2010s (Hou et al., 2024), restricting analysis to short horizons, even though fashion trends are theorised to follow multi-decade cycles (Zajdela et al., 2026). This research aims to address this by implementing machine learning techniques on word frequencies from the Google Books corpus as a longitudinal proxy for cultural relevance (Michel et al., 2011).
+Secondhand fashion has become the strongest circular solution for textiles, so aligning pricing strategies with customer expectations to enhance engagement and sales performance is more crucial than ever (Dissanayake, 2026). Because most secondhand purchases are driven by fashionability (Ferraro et al., 2016), a garment's trend trajectory is a valuable metric for pricing strategies, which non-professional sellers have little access to (Kuwahara, 2026). Existing fashion forecasting models rely on transactional datasets that are sparse before the 2010s (Hou et al., 2024), restricting analysis to short horizons, even though fashion trends are theorised to follow multi-decade cycles (Zajdela et al., 2026). This research aims to address this by implementing machine learning techniques on word frequencies from the Google Books corpus as a longitudinal proxy for cultural relevance (Michel et al., 2011):
 
-The main research question asks:
-
-> To what extent can word frequency signals extracted from the Google Books corpus forecast the relative cultural prominence of fashion terms at a five-year horizon?
-
-Three sub-questions:
+> **Main RQ**: To what extent can word frequency signals extracted from the Google Books corpus forecast the relative cultural prominence of fashion terms at a five-year horizon?
 
 - **RQ1.** How does the length of the historical input window affect predictive
   performance?
@@ -38,17 +29,17 @@ Three sub-questions:
 
 ## 2. Literature review
 
-Consumer-to-consumer re-commerce websites have become a crucial part of the secondhand market, allowing ordinary consumers to resell personal items without the challenges associated with traditional business models (Brand et al., 2023; Reike et al., 2023; Wirtz et al., 2019). However, since sellers are typically non-professionals, assessing the value of goods becomes difficult due to a lack of expertise about the goods they sell, which directly impacts pricing strategies and market efficiency (Kuwahara, 2026; Liu et al., 2024). And while existing research on seller uncertainty tends to focus on product quality and condition, a similar form of uncertainty arguably comes from the challenge of estimating how a garment's cultural relevance will develop over time.
+Consumer-to-consumer re-commerce platforms have become central to secondhand markets, allowing individuals to resell personal items without traditional business constraints (Brand et al., 2023; Reike et al., 2023; Wirtz et al., 2019). However, non-professional sellers often lack the expertise to assess item value, affecting pricing and market efficiency (Kuwahara, 2026; Liu et al., 2024). And while existing research on seller uncertainty tends to focus on product quality and condition, a similar form of uncertainty arguably comes from the challenge of estimating how a garment's cultural relevance will develop over time.
 
-Moreover, the use of data-driven methods in the fashion industry is becoming increasingly important. Separate studies on fashion sales performance and trend forecasting have shown that multimodal approaches combining visual, textual, temporal and external signals outperform single-modality models (Avogaro et al., 2025; Jain & Singh, 2025). Beyond the choice of input signals, the functional form of the model matters. Mall et al. (2019) fit street-imagery trends as a combined linear and cyclical function. Over a 26-week horizon this reduces mean absolute error from 0.0365 for a linear fit alone to 0.0145, showing that modelling recurrence improves forecasting, though at a timescale their three-year window confines to seasonal variation. Hsiao and Grauman (2021) forecast visual styles 20 years ahead using a century of vintage photographs, finding that the trend's own history is insufficient at that horizon: averaged over four body regions, autoregression has a mean squared error of 0.098, barely below the 0.099 of a mean baseline, while adding topics mined from 100 million news articles reduces the error to 0.080. Notably, the cyclical model of Mall et al. (2019) could not be fitted to this century-scale data, which Hsiao and Grauman (2021) attribute to a lack of cyclicality in the series, though their time points are spaced four to five years apart.
+Data-driven methods are becoming increasingly important in fashion forecasting. Studies show that multimodal models combining visual, textual, temporal and external signals outperform single-modality approaches (Avogaro et al., 2025; Jain & Singh, 2025). Model structure also matters. Mall et al. (2019) combined linear and cyclical functions to model street-imagery trends, reducing MAE from 0.0365 to 0.0145 over 26 weeks. However, their three-year window limits findings to seasonal cycles. Hsiao and Grauman (2021) forecast visual styles 20 years ahead using a century of vintage photographs. Autoregression barely outperformed the historical mean (MSE 0.098 vs. 0.099), while adding topics from 100 million news articles reduced it to 0.080. Their observations, however, were spaced four to five years apart, and Mall et al.’s cyclical model could not be fitted to century-scale data.
 
-Whether a style's trajectory is itself cyclical over long periods therefore remains an open question, despite a well-established theoretical basis for fashion cyclicality. Laver's Law, dating back to 1937, is among the first to view fashion as a recurring process: early adoption, peak saturation, decline, and rejection (Potts & Reeves-DeArmond, 2014). More recently, Zajdela et al. (2026) provide the first quantitative evidence of this phenomenon, applying a mathematical model to approximately 37,000 images of women's clothing spanning from 1869 to the present. The study finds that fashion is indeed cyclical, with trends coming back roughly every 20 years, though it is also stated that this cycle has become less clearly defined since the 1980s, as a wider range of styles tend to appear simultaneously. Behavioural studies support this, finding that nostalgic associations improve product evaluations even without personal experience of the period (Weingarten & Wei, 2023).
+Whether styles follow long-term cycles therefore remains an open question, despite strong theoretical foundations. Laver’s Law (1937) first described fashion as a recurring process of adoption, peak saturation, decline and rejection (Potts & Reeves-DeArmond, 2014). More recently, Zajdela et al. (2026) provided the first quantitative evidence, analysing approximately 37,000 images of women’s clothing from 1869 onwards. They found that trends recur roughly every 20 years, although these cycles have become less distinct since the 1980s as more styles coexist. Behavioural studies further support this, showing that nostalgic associations improve product evaluations even without personal experience of the period (Weingarten & Wei, 2023).
 
-A gap therefore emerges between theory and method. While fashion is theorised to operate on multi-decade cycles, the inputs available to forecasting models span only a few years (Hou et al., 2024). On top of that, the literature on cyclicality establishes that trends recur in past data, but Zajdela et al. (2026) do not test whether that recurrence carries predictive value, and the forecasting evidence covers only seasonal cycles (Mall et al., 2019).
+A gap therefore remains between theory and method. Although fashion is theorised to follow multi-decade cycles, forecasting models rely on inputs spanning only a few years (Hou et al., 2024). Furthermore, while research establishes that trends recur in historical data, Zajdela et al. (2026) do not test their predictive value, and existing forecasting evidence is limited to seasonal cycles (Mall et al., 2019).
 
-Closing this gap requires a signal with greater temporal depth than the data traditionally used for these tasks can offer. The Google Books Ngram Viewer corpus, comprised of over 40 million digitised texts, tracks normalised word frequencies from 1500 to 2022. It has been used across management concepts, linguistics and cultural studies (Madsen & Slåtten, 2022; Michel et al., 2011). Its primary strength is its temporal depth, allowing for historical analysis and the discovery of hidden patterns only observable at a macro level (Jurić, 2022; Ophir, 2016). Nonetheless, it has several limitations worth acknowledging. Relevant to this task, the dataset does not consider word ambiguity, has a publication lag of several years relative to actual trend peaks, and reflects cultural embeddedness rather than consumer behaviour (Kumar & Sahu, 2010; Pechenick et al., 2015).
+Closing this gap requires a signal with greater temporal depth than traditionally used in forecasting. The Google Books Ngram corpus, comprising over 40 million digitised texts, tracks normalised word frequencies from 1500 to 2022 and has been used in management, linguistics and cultural studies (Madsen & Slåtten, 2022; Michel et al., 2011). Its temporal depth enables historical analysis and the discovery of patterns only observable at a macro level (Jurić, 2022; Ophir, 2016). However, it has limitations, including word ambiguity, a publication lag of several years relative to actual trend peaks, and its use as only a proxy for cultural embeddedness (Kumar & Sahu, 2010; Pechenick et al., 2015).
 
-These properties make the corpus an imperfect but unique proxy for cultural relevance, and one that, to the best of the author's knowledge, has yet to be used for this task. This study therefore tests whether a lexical signal carries forecasting information over a period long enough to contain multiple hypothesised cycles, sampled densely enough to characterise their shape, which no existing dataset in this literature provides. The outcome is informative in either direction. A positive result identifies a new input for multimodal forecasting; a negative one establishes that recurrence documented in visual data is not recoverable from this lexical signal.
+These properties make the corpus an imperfect but unique input that, to the author’s knowledge, has not yet been used for this task. This study therefore tests whether lexical signals can support forecasting over a period long enough to capture multiple hypothesised cycles, with sufficient temporal resolution to characterise their shape, which existing datasets in this literature do not provide. Either outcome is informative. A positive result identifies a new input for multimodal forecasting, while a negative one suggests that recurrence observed in visual data may not be captured by lexical signals.
 
 ---
 

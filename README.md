@@ -246,5 +246,4 @@ The bigger problem was less obvious. For several weeks, I worked with a pipeline
 
 I would like to thank the three annotators who validated the keyword list: Ana
 Lomidze, a fashion design graduate; Jimin Lee, an independent fashion designer;
-and Tanya Naumova, a fashion merchandising graduate. None of them were involved
-in generating the keyword list.
+and Tanya Naumova, a fashion merchandising graduate.
