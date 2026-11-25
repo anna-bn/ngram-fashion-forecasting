@@ -4,10 +4,10 @@
 longitudinal Google Books corpus frequency signals<br>
 **Student:** Anna Busari Nasiru (2161613)<br>
 **Supervisor:** dr. Javad Pourmostafa R. Sh.<br>
-**Panel members:** dr. Federico Zamberlan, dr. Willem van der Deijl-Kloeg <br>
+**Panel members:** dr. Willem van der Deijl-Kloeg, dr. Federico Zamberlan <br>
 **Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/main)<br>
-**Date:** 24 Nov 2026<br>
-**Word count:** ..
+**Date:** 25 Nov 2026<br>
+**Word count:** 2746
 
 ---
 
@@ -15,7 +15,7 @@ longitudinal Google Books corpus frequency signals<br>
 
 Fashion is theorised to follow multi-decade cycles, yet forecasting data span only
 a few years (Hou et al., 2024; Zajdela et al., 2026). This study tests whether
-Google Books word frequencies (1900 to 2019) forecast the relative cultural
+Google Books word frequencies (1900 to 2019) can forecast the relative cultural
 prominence of 183 women's fashion terms five years ahead. Under walk-forward validation, XGBoost
 reduces mean absolute error from 0.297 for a historical-mean baseline to 0.272, beating it in five
 of six folds and for 72% of terms, while Ridge increases it to 0.338, as its
@@ -29,17 +29,16 @@ forecasting signal, with little evidence of a cycle.
 ## 1. Introduction
 
 Secondhand fashion has become the strongest circular solution for textiles, and
-consumer-to-consumer platforms let ordinary people resell their garments
+now consumer-to-consumer platforms let ordinary people resell their garments
 (Dissanayake, 2026). As most secondhand purchases are driven by fashionability
 (Ferraro et al., 2016), a garment's trend trajectory matters for pricing, yet
 non-professional sellers have little access to it (Kuwahara, 2026). Fashion
 forecasting models rely on transactional data that are sparse before the 2010s
 (Hou et al., 2024), restricting them to short horizons, although fashion is
-theorised to recur, and Zajdela et al. (2026) provide the first quantitative
-evidence, a roughly 20-year cycle in about 37,000 images of women's clothing. This
+theorised to recur. Zajdela et al. (2026) provide the first quantitative
+evidence of that, detecting a roughly 20-year cycle in their study. This
 study tests whether Google Books word frequencies, spanning over a century,
-predict a term's five-year change better than an average change, as they would if
-trends follow recognisable patterns of rise, decline and revival.
+can predict a term's five-year change.
 
 As a regression task, the model predicts for each term at year *t* the log
 ratio[^log] of its frequency five years ahead, a relative target that makes terms
@@ -55,11 +54,11 @@ with very different baseline frequencies comparable.
 Google Books corpus (Michel et al., 2011) forecast the relative cultural prominence
 of fashion terms at a five-year horizon?
 
-- **RQ1.** How does the length of the historical input window affect predictive
+- **RQ1:** How does the length of the historical input window affect predictive
   performance?
-- **RQ2.** How does a linear baseline (Ridge regression) compare to a tree-based
+- **RQ2:** How does a linear baseline (Ridge regression) compare to a tree-based
   approach (XGBoost)?
-- **RQ3.** To what extent is the 20-year cycle found in images of women's clothing
+- **RQ3:** To what extent is the 20-year cycle found in images of women's clothing
   (Zajdela et al., 2026) present in lexical frequency data, and how much predictive
   value does it add?
 
@@ -77,15 +76,14 @@ Furthermore, Mall et al. (2019) show that functional form matters, reducing
 a cyclical component. However, their three-year window limits cyclicality claims to
 seasonal variation.
 
-Despite these limited findings, Zajdela et al. (2026) find the 20-year cycle in
+By contrast, Zajdela et al. (2026) find the 20-year cycle in about 37,000
 images of women's clothing from 1869 onwards. With most forecasting inputs spanning only a few 
 years (Hou et al., 2024) and Zajdela et al. (2026) not testing the cycle's predictive 
-value, a gap emerges. Google Books offers annual word
-frequencies over more than a century (Michel et al., 2011), enough for several
-cycles, although it ignores word ambiguity, lags actual trends, and reflects
-cultural embeddedness, not consumer behaviour (Kumar & Sahu, 2010; Pechenick et
-al., 2015). This study targets the cultural prominence of fashion terms rather than demand. It
-tests whether lexical data alone carries predictive value for prominence, a precondition
+value, a gap emerges. Google Books offers annual word frequencies over more than a century (Michel et al.,
+2011), enough for several cycles, although it ignores word ambiguity, lags actual
+trends, and is only an indirect proxy for cultural embeddedness (Kumar & Sahu, 2010;
+Pechenick et al., 2015). This study targets the cultural prominence of fashion terms rather than demand, assuming an untested link to resale demand, as fashionability drives secondhand purchases (Ferraro et al., 2016).
+It tests whether lexical data alone carries predictive value for prominence, a precondition
 for using the signal in multimodal models, and whether the 20-year cycle is present
 in the data and cyclicality features improve forecasts.
 
@@ -126,7 +124,7 @@ was high (Gwet's AC1 0.871), while agreement on cultural prominence was moderate
 (AC1 0.469).
 
 Two checks compare frequency with the prominence ratings of two
-annotators, the third's excluded as a non-response ([MO §3.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#33-human-validation-of-the-keyword-list); [MO §3.4](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#34-construct-validity)).
+annotators ([MO §3.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#33-human-validation-of-the-keyword-list); [MO §3.4](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#34-construct-validity)).
 Terms rated prominent by both peak within 10 years of their decade's midpoint in
 35% of cases, against 16% with decades shuffled (*p* = 0.001), so frequency indicates
 when a term was prominent, though noisily and with a median
@@ -136,8 +134,8 @@ within-term change rather than level.
 
 ### 3.2 Target, features and filtering
 
-The target is the five-year log ratio defined in Section 1 ([MO §4.4](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#44-target)). Thirty-eight
-features are computed from each term's own series, using only information available
+The target is the five-year log ratio defined in Section 1 ([MO §4.4](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#44-target)). From each term's own series, 38
+features are computed using only information available
 up to year *t*. These features are divided into six groups, defined before any
 results were examined: level, rate of change, volatility, position relative to the
 term's own history, cyclicality, and lifecycle ([MO §4.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#42-feature-groups), [`features.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/features.py)).
@@ -149,9 +147,7 @@ rows across 183 terms ([MO §4.5](https://gitlab.uvt.nl/capstone/2026-fall/u2769
 
 ### 3.3 Models
 
-Ridge regression and XGBoost are compared with a historical-mean baseline, which
-predicts the mean training target after removal of the shared component
-(Section 3.4). Comparing a linear and
+Ridge regression and XGBoost are compared with a historical-mean baseline. Comparing a linear and
 a tree-based model separates whether the corpus has predictive value from whether a
 model has the ability to extract it. Ridge provides the linear comparison and needs
 regularisation because the engineered features are highly correlated by
@@ -399,7 +395,8 @@ projection windows ([MO §5.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/
 Google Books frequencies carry a weak but consistent forecasting signal for fashion
 terms five years ahead. XGBoost improves on the historical mean by 7.9% and for 72%
 of terms, a typical forecast missing the actual change by a factor of 1.31
-against 1.35, but it does not predict direction. A longer window
+against 1.35, but it does not predict direction. It tracks gradual movement but misses 
+sudden rises, the changes that matter most for anticipating trends. A longer window
 helps XGBoost, though not fully separably from the added features (RQ1), and
 XGBoost outperforms Ridge for 85% of terms, consistent with a within-term signal
 (RQ2). The lexical series show little
@@ -460,9 +457,11 @@ Zajdela, E. R., Abrams, D. M., Caticha, A., White, J., & Kohlberg, E. (2026, Mar
 
 ---
 
-## Appendix A. Modelled terms by assigned decade
+## Appendices 
 
-*Table A1. The 183 modelled terms, listed under the earliest decade for which the
+**Appendix A**
+
+*Table A.1 The 183 modelled terms, listed under the earliest decade for which the
 LLM generated them.*
 
 | Decade | Terms | n |
@@ -480,14 +479,14 @@ LLM generated them.*
 | 2000s | button down, coat, flare skirt, parka, tee shirt | 5 |
 | 2010s | bootie, denim shorts, espadrille, flat shoe, flip flop, high heel, platform shoe, shacket, sneaker | 9 |
 
-## Appendix B. Terms with the 20-year cycle signature
+**Appendix B**
 
 Day dress, earring, flared skirt, jeans, kaftan, loafer, skort, slit skirt,
 sneaker, striped shirt, sweater and walking skirt (12 of 128; [`experiments.cycle_signature()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/experiments.py)).
 
-## Appendix C. Settings selected within each fold
+**Appendix C**
 
-*Table C1. Ridge penalty and XGBoost settings chosen inside each training fold, with
+*Table A.2. Ridge penalty and XGBoost settings chosen inside each training fold, with
 XGBoost's error on the inner validation window. Grid: tree depth 3, 4 or 6; minimum
 child weight 10, 20 or 50; trees by early stopping after 50 rounds without
 improvement. Written to `results/models/tuning.csv` by `make train` ([`modelling.fit_xgb()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/modelling.py)).*
