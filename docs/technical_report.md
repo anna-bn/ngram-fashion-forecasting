@@ -397,7 +397,7 @@ terms five years ahead. XGBoost improves on the historical mean by 7.9% and for 
 of terms, a typical forecast missing the actual change by a factor of 1.31
 against 1.35, but it does not predict direction. It tracks gradual movement but misses 
 sudden rises, the changes that matter most for anticipating trends. A longer window
-helps XGBoost, though not fully separably from the added features (RQ1), and
+helps XGBoost, although its effect cannot be fully separated from that of the added features (RQ1), and
 XGBoost outperforms Ridge for 85% of terms, consistent with a within-term signal
 (RQ2). The lexical series show little
 evidence of the 20-year cycle found in images, and cyclicality features do not
@@ -405,8 +405,8 @@ improve forecasts (RQ3).
 
 Book frequency is only a proxy for trend prominence, peaking near the decade
 annotators rated prominent for about a third of terms, with a median delay of 20
-years. The 760 rows where a term disappears are excluded, though among the
-cases of most interest, and regenerating the keyword list may not reproduce it
+years. The 760 rows where a term disappears are excluded, although they are among 
+the cases of most interest, and regenerating the keyword list may not reproduce it
 ([MO §3.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#32-keyword-generation)).
 
 This century-long test positions the signal as one input to multimodal
