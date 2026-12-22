@@ -5,7 +5,7 @@ longitudinal Google Books corpus frequency signals<br>
 **Student:** Anna Aioola Busari Nasiru (2161613)<br>
 **Supervisor:** dr. Javad Pourmostafa R. Sh.<br>
 **Panel members:** dr. Willem van der Deijl-Kloeg, dr. Federico Zamberlan<br>
-**Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/main)<br>
+**Repository:** [https://github.com/anna-bn/ngram-fashion-forecasting](https://github.com/anna-bn/ngram-fashion-forecasting)<br>
 **Date:** 29 Sept 2026<br>
 **Word count:** 800
 

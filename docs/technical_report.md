@@ -5,7 +5,7 @@ longitudinal Google Books corpus frequency signals<br>
 **Student:** Anna Busari Nasiru (2161613)<br>
 **Supervisor:** dr. Javad Pourmostafa R. Sh.<br>
 **Panel members:** dr. Willem van der Deijl-Kloeg, dr. Federico Zamberlan <br>
-**Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/main)<br>
+**Repository:** [https://github.com/anna-bn/ngram-fashion-forecasting](https://github.com/anna-bn/ngram-fashion-forecasting)<br>
 **Date:** 25 Nov 2026<br>
 **Word count:** 2746
 
@@ -92,13 +92,13 @@ medium-sized tabular data (Grinsztajn et al., 2022). Evaluation uses a rolling
 origin rather than random splits (Tashman, 2000) and an embargo where targets
 overlap (López de Prado, 2018).
 
-Find the full review in the [Literature Review](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/literature_review.md).
+Find the full review in the [Literature Review](literature_review.md).
 
 ---
 
 ## 3. Methodology
 
-Figure 1 shows the pipeline. See the [Methodology Overview](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md) (MO) and the [exploratory data analysis](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb) (EDA)
+Figure 1 shows the pipeline. See the [Methodology Overview](methodology_overview.md) (MO) and the [exploratory data analysis](../notebooks/EDA.ipynb) (EDA)
 notebook for full details.
 
 ![Pipeline](technical_report/pipeline_flowchart.png)
@@ -106,25 +106,25 @@ notebook for full details.
 *Figure 1. Pipeline from keyword generation (A) to evaluation (H) and the
 experiments (I), with the Make target for each stage. `make all` runs stages C to H
 from the committed data; stage A.1 validates the keyword list and does not feed
-the models. Targets are defined in the [Makefile](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/Makefile), and setup is described in the [README](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/README.md).*
+the models. Targets are defined in the [Makefile](../Makefile), and setup is described in the [README](../README.md).*
 
 ### 3.1 Data
 
 Keywords were generated with a large language model (LLM; `qwen/qwen3.8-27b`, temperature 0), 40 requested per
 decade across 12 decades, constrained to garments documented in that decade
-([MO §3.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#32-keyword-generation), [`keyword_generation.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/keyword_generation.py)). This produced 474 rows covering 213 unique terms. Annual normalised
+([MO §3.2](methodology_overview.md#32-keyword-generation), [`keyword_generation.py`](../src/fashion_trends/keyword_generation.py)). This produced 474 rows covering 213 unique terms. Annual normalised
 frequencies for 1900 to 2019 were retrieved from the Google Books Ngram corpus
 (English 2019, smoothing disabled); 207 terms returned usable series, giving 24,840
-rows ([MO §3.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#31-source-and-access), [`ngram_scraping.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/ngram_scraping.py)).
+rows ([MO §3.1](methodology_overview.md#31-source-and-access), [`ngram_scraping.py`](../src/fashion_trends/ngram_scraping.py)).
 
 To address the risk of hallucinated LLM output, a stratified sample of 72 rows (61
 distinct terms) was rated by three annotators with backgrounds in fashion design
-and merchandising ([MO §3.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#33-human-validation-of-the-keyword-list), [`annotation_agreement.R`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/scripts/annotation_agreement.R)). Agreement that terms unambiguously refer to clothing
+and merchandising ([MO §3.3](methodology_overview.md#33-human-validation-of-the-keyword-list), [`annotation_agreement.R`](../scripts/annotation_agreement.R)). Agreement that terms unambiguously refer to clothing
 was high (Gwet's AC1 0.871), while agreement on cultural prominence was moderate
 (AC1 0.469).
 
 Two checks compare frequency with the prominence ratings of two
-annotators ([MO §3.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#33-human-validation-of-the-keyword-list); [MO §3.4](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#34-construct-validity)).
+annotators ([MO §3.3](methodology_overview.md#33-human-validation-of-the-keyword-list); [MO §3.4](methodology_overview.md#34-construct-validity)).
 Terms rated prominent by both peak within 10 years of their decade's midpoint in
 35% of cases, against 16% with decades shuffled (*p* = 0.001), so frequency indicates
 when a term was prominent, though noisily and with a median
@@ -134,16 +134,16 @@ within-term change rather than level.
 
 ### 3.2 Target, features and filtering
 
-The target is the five-year log ratio defined in Section 1 ([MO §4.4](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#44-target)). From each term's own series, 38
+The target is the five-year log ratio defined in Section 1 ([MO §4.4](methodology_overview.md#44-target)). From each term's own series, 38
 features are computed using only information available
 up to year *t*. These features are divided into six groups, defined before any
 results were examined: level, rate of change, volatility, position relative to the
-term's own history, cyclicality, and lifecycle ([MO §4.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#42-feature-groups), [`features.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/features.py)).
+term's own history, cyclicality, and lifecycle ([MO §4.2](methodology_overview.md#42-feature-groups), [`features.py`](../src/fashion_trends/features.py)).
 
 Rows are excluded where the target is undefined: 4,369 with zero frequency at year
 *t*, 1,023 whose outcome falls after 2019, and 760 where the term disappears within
 the horizon. Terms with fewer than 40 usable rows are also removed, leaving 18,158
-rows across 183 terms ([MO §4.5](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#45-filtering-and-its-effect), [`feature_engineering.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/feature_engineering.py)).
+rows across 183 terms ([MO §4.5](methodology_overview.md#45-filtering-and-its-effect), [`feature_engineering.py`](../src/fashion_trends/feature_engineering.py)).
 
 ### 3.3 Models
 
@@ -159,7 +159,7 @@ feature, is undefined for 45.5% of rows.
 All preprocessing and tuning happen within each training fold, with XGBoost
 minimising absolute error, the reporting metric, and its settings chosen on an
 inner validation window behind the same five-year embargo
-([MO §6.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#61-baselines-and-contenders), [`modelling.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/modelling.py), Appendix C).
+([MO §6.1](methodology_overview.md#61-baselines-and-contenders), [`modelling.py`](../src/fashion_trends/modelling.py), Appendix C).
 
 ### 3.4 Evaluation
 
@@ -168,19 +168,19 @@ model trains on all rows up to the cutoff. Starting at 1975 ensures that every f
 has enough history for the long-window features, since the cyclicality features
 need up to 60 years. A five-year embargo is placed between the training data and
 the five-year test window because without it the test period could contain
-outcomes already seen in training ([MO §5.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#51-walk-forward-validation-with-an-embargo), [`drift.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/drift.py)).
+outcomes already seen in training ([MO §5.1](methodology_overview.md#51-walk-forward-validation-with-an-embargo), [`drift.py`](../src/fashion_trends/drift.py)).
 
 ![Walk-forward folds](technical_report/walk_forward_folds.png)
 
 *Figure 2. Walk-forward folds with a five-year embargo.*
 
 Within each fold, a component of change shared across all terms is removed,
-estimated from training rows only ([MO §5.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#52-removing-the-shared-component)). This component varies about 2.6 times more 
+estimated from training rows only ([MO §5.2](methodology_overview.md#52-removing-the-shared-component)). This component varies about 2.6 times more 
 than expected if terms moved independently, and 10 words unrelated to clothing
 correlate with it at 0.60, so part of it reflects the corpus rather than fashion.
 
 MAE is the primary metric, because the target is heavy-tailed and
-its extremes are not predictable from the features ([MO §6.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#62-metrics)).
+its extremes are not predictable from the features ([MO §6.2](methodology_overview.md#62-metrics)).
 
 ### 3.5 Experiments
 
@@ -192,16 +192,16 @@ its extremes are not predictable from the features ([MO §6.2](https://gitlab.uv
     autocorrelation is then checked for the pattern a 20-year cycle produces, negative
     at lag 10 and positive at lag 20 (Chatfield, 2004). Before it was applied, the check
     was tested on 1,000 simulated trending, persistent series, generated with and
-    without a 20-year cycle (Morris et al., 2019; [`experiments.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/experiments.py)).
+    without a 20-year cycle (Morris et al., 2019; [`experiments.py`](../src/fashion_trends/experiments.py)).
     The signature is also computed for 1920 to 1979 only, before the weakening
     Zajdela et al. (2026) report after the 1980s.
   - (b) To test predictive value, the cyclicality features are removed from the
     model, both as a group and `autocorr_lag20` on its own, with the other feature
     groups removed in turn for comparison. Each removal is compared with the full
-    model by folds with higher error and a Wilcoxon test on per-term error, as in RQ2 ([MO §6.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#63-experiments-for-the-research-questions)).
+    model by folds with higher error and a Wilcoxon test on per-term error, as in RQ2 ([MO §6.3](methodology_overview.md#63-experiments-for-the-research-questions)).
 
 RQ1 and the RQ3 ablation re-run the full procedure for each condition, including
-tuning ([`experiments.py`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/experiments.py)).
+tuning ([`experiments.py`](../src/fashion_trends/experiments.py)).
 
 ---
 
@@ -223,7 +223,7 @@ historical-mean baseline.*
 | **Mean** | **0.2974** | **0.3383** | **0.2724** | **−13.8%** | **+7.9%** |
 
 <small>Naive persistence, which predicts no change, has a mean MAE of 0.2982.
-Produced by [`modelling.results()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/modelling.py).</small>
+Produced by [`modelling.results()`](../src/fashion_trends/modelling.py).</small>
 
 XGBoost beats the baseline in five of six folds and Ridge in none (Table 1). R² is 0.111 for
 XGBoost and −0.128 for Ridge. Across the 183 terms (Appendix A), XGBoost has lower error than Ridge for 84.7%
@@ -240,7 +240,7 @@ majority-class rate of 62.7%, with XGBoost at 62.1% and Ridge at 50.6%.
 Ridge's errors are centred above zero in every fold, with medians between 0.11 and
 0.30, so it systematically under-predicts (Figure 3). Its mean prediction falls
 below the training mean in every fold, mainly through the lifecycle and position
-features ([MO §7.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#72-error-analysis)). XGBoost's errors are also centred above zero, but less so (medians 0.02 to
+features ([MO §7.2](methodology_overview.md#72-error-analysis)). XGBoost's errors are also centred above zero, but less so (medians 0.02 to
 0.12).
 
 *Table 2. Terms with the lowest and highest XGBoost error, with their mean actual
@@ -263,12 +263,12 @@ Over their test windows, cargo pants almost tripled and corset top doubled on
 average, while XGBoost predicted almost no change. The model therefore tracks gradual movement
 but misses the sudden rises that matter most for anticipating trends.
 
-Differences between terms are 3.6 times larger than changes within them ([EDA §3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb#3-how-the-variation-is-structured)),
+Differences between terms are 3.6 times larger than changes within them ([EDA §3](../notebooks/EDA.ipynb#3-how-the-variation-is-structured)),
 so level features say more about which term a row describes than how it is
-moving, while the ratio target is indifferent to level ([MO §3.5](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#35-descriptive-characteristics)). Yet their
+moving, while the ratio target is indifferent to level ([MO §3.5](methodology_overview.md#35-descriptive-characteristics)). Yet their
 correlations with the target, near zero when terms are pooled, are clearer within
 terms. For `sig_t`, the pooled correlation is −0.04 against a mean within-term
-correlation of −0.27, clear for 119 of 183 terms ([EDA §8](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb#8-features-vs-target); [MO §7.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#73-pooled-versus-within-keyword-structure)).
+correlation of −0.27, clear for 119 of 183 terms ([EDA §8](../notebooks/EDA.ipynb#8-features-vs-target); [MO §7.3](methodology_overview.md#73-pooled-versus-within-keyword-structure)).
 
 XGBoost can split on level to separate terms and learn these within-term
 relationships, whereas Ridge fits a single relationship across all terms and
@@ -283,7 +283,7 @@ beat a style's historical mean at a 20-year horizon (MSE 0.098 against 0.099).
 
 ### 4.2 Input window (RQ1)
 
-*Table 3. MAE and gain over the baseline by maximum feature lookback. Produced by [`experiments.rq1()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/experiments.py).*
+*Table 3. MAE and gain over the baseline by maximum feature lookback. Produced by [`experiments.rq1()`](../src/fashion_trends/experiments.py).*
 
 | Lookback | Features | Ridge MAE | Ridge gain | XGBoost MAE | XGBoost gain | XGBoost folds beating baseline |
 |---|---|---|---|---|---|---|
@@ -320,7 +320,7 @@ coming closest by tripling the lookback with one feature.
 Of the 128 well-measured terms, 12 (9.4%) show the 20-year cycle signature
 (Appendix B). For comparison, simulated series with a 20-year cycle show the
 signature in 100% of cases, and simulated series without one in 30.4%
-([`signature_validation()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/experiments.py)).
+([`signature_validation()`](../src/fashion_trends/experiments.py)).
 The observed share is therefore lower than in series without a cycle. Across all
 128 terms, median autocorrelation is −0.02 at lag 10 and −0.11 at lag 20, whereas a
 cycle would require a positive value at lag 20.
@@ -343,7 +343,7 @@ cycle would require a positive value at lag 20.
 <small>Positive changes mean the model is worse without the features. "Folds worse"
 counts how many of the six folds have higher error; *p*-values are from a Wilcoxon
 signed-rank test on per-term error. Produced by
-[`experiments.rq3()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/experiments.py).</small>
+[`experiments.rq3()`](../src/fashion_trends/experiments.py).</small>
 
 Removing the lifecycle group makes XGBoost worse for 72.7% of terms (*p* < 0.001)
 and in five of six folds, and removing the position group makes it worse for 54.6%
@@ -351,8 +351,8 @@ and in five of six folds, and removing the position group makes it worse for 54.
 including the cyclicality group and `autocorr_lag20` alone (Figure 5).
 
 `autocorr_lag20` needs 60 years of history and is undefined for 45.5% of rows
-([EDA §7](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb#7-features-missingness-and-redundancy)), so nearly half the rows carry no information from the feature most
-directly linked to the cycle ([MO §4.3](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#43-missing-values)).
+([EDA §7](../notebooks/EDA.ipynb#7-features-missingness-and-redundancy)), so nearly half the rows carry no information from the feature most
+directly linked to the cycle ([MO §4.3](methodology_overview.md#43-missing-values)).
 
 Removing each of the position, cyclicality, lifecycle, level and volatility groups
 improves Ridge in all six folds, significantly except for the cyclicality group.
@@ -370,7 +370,7 @@ information, suggesting its gain reflects history length rather than cyclicality
 Annual series rule out the sparse sampling of Hsiao and Grauman (2021), four to five
 years apart, and the post-1980s weakening Zajdela et al. (2026)
 report does not explain the contrast, as cyclicality is also
-rare before 1980 ([MO §7.5](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#75-research-question-results)). The difference may lie in the signal, as
+rare before 1980 ([MO §7.5](methodology_overview.md#75-research-question-results)). The difference may lie in the signal, as
 writing about a garment need not recur like its look.
 
 ### 4.4 Robustness and limitations of the evaluation
@@ -379,14 +379,14 @@ The gain varies across folds, from −1.3% in 1990 to +17.9% in 1995, and all
 errors are out of sample, with XGBoost's validation error averaging 0.291 against
 0.272 on the test windows (Appendix C). Removing the shared component falls short
 when the component is rising, leaving part of it in the test targets
-([MO §5.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#52-removing-the-shared-component)), most clearly in the 1995 fold, where the mean corrected test target is
+([MO §5.2](methodology_overview.md#52-removing-the-shared-component)), most clearly in the 1995 fold, where the mean corrected test target is
 +0.25 and XGBoost's mean prediction +0.14, so part of that fold's gain, the
 largest, may reflect the shared component rather than term-specific change,
 although the 1985 fold gives the second largest gain (15.4%) with almost no
 residual. Design choices were tested on the reported folds with no period held
 back, including dropping a 2005 cutoff because the projection fails when the
-shared component changes direction ([MO §5.1](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#51-walk-forward-validation-with-an-embargo)) and comparing four
-projection windows ([MO §5.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#52-removing-the-shared-component)).
+shared component changes direction ([MO §5.1](methodology_overview.md#51-walk-forward-validation-with-an-embargo)) and comparing four
+projection windows ([MO §5.2](methodology_overview.md#52-removing-the-shared-component)).
 
 ---
 
@@ -407,7 +407,7 @@ Book frequency is only a proxy for trend prominence, peaking near the decade
 annotators rated prominent for about a third of terms, with a median delay of 20
 years. The 760 rows where a term disappears are excluded, although they are among 
 the cases of most interest, and regenerating the keyword list may not reproduce it
-([MO §3.2](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/methodology_overview.md#32-keyword-generation)).
+([MO §3.2](methodology_overview.md#32-keyword-generation)).
 
 This century-long test positions the signal as one input to multimodal
 models (Avogaro et al., 2025), not a standalone forecaster. Future work could
@@ -482,14 +482,14 @@ LLM generated them.*
 **Appendix B**
 
 Day dress, earring, flared skirt, jeans, kaftan, loafer, skort, slit skirt,
-sneaker, striped shirt, sweater and walking skirt (12 of 128; [`experiments.cycle_signature()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/experiments.py)).
+sneaker, striped shirt, sweater and walking skirt (12 of 128; [`experiments.cycle_signature()`](../src/fashion_trends/experiments.py)).
 
 **Appendix C**
 
 *Table A.2. Ridge penalty and XGBoost settings chosen inside each training fold, with
 XGBoost's error on the inner validation window. Grid: tree depth 3, 4 or 6; minimum
 child weight 10, 20 or 50; trees by early stopping after 50 rounds without
-improvement. Written to `results/models/tuning.csv` by `make train` ([`modelling.fit_xgb()`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/src/fashion_trends/modelling.py)).*
+improvement. Written to `results/models/tuning.csv` by `make train` ([`modelling.fit_xgb()`](../src/fashion_trends/modelling.py)).*
 
 | Cutoff | Ridge α | Tree depth | Min. child weight | Trees | Validation MAE |
 |---|---|---|---|---|---|

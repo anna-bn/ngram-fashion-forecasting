@@ -5,7 +5,7 @@ longitudinal Google Books corpus frequency signals<br>
 **Student:** Anna Busari Nasiru (2161613)<br>
 **Supervisor:** dr. Javad Pourmostafa R. Sh.<br>
 **Panel members:** dr. Federico Zamberlan, dr. Willem van der Deijl-Kloeg <br>
-**Repository:** [https://gitlab.uvt.nl/capstone/2026-fall/u276920](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/tree/main)<br>
+**Repository:** [https://github.com/anna-bn/ngram-fashion-forecasting](https://github.com/anna-bn/ngram-fashion-forecasting)<br>
 **Date:** 17 Oct 2026
 
 ---
@@ -17,10 +17,10 @@ pipeline for this project and the reasoning behind each methodological choice.
 It is written so that a reader with access to the source data can reproduce the
 results. It should be read alongside:
 
-- Literature Review: [`docs/literature_review.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/docs/literature_review.md)
-- Exploratory Data Analysis (EDA): [`notebooks/EDA.ipynb`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb)
-- Data documentation: [`data/README.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/data/README.md)
-- Repository overview: [`README.md`](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/README.md)
+- Literature Review: [`docs/literature_review.md`](literature_review.md)
+- Exploratory Data Analysis (EDA): [`notebooks/EDA.ipynb`](../notebooks/EDA.ipynb)
+- Data documentation: [`data/README.md`](../data/README.md)
+- Repository overview: [`README.md`](../README.md)
 
 ---
 
@@ -139,7 +139,7 @@ permutations, p = 0.001). The median peak falls 20 years after the midpoint. The
 
 ### 3.5 Descriptive characteristics
 
-The findings that have an impact on methodological choices are summarised here. Please find the full exploratory analysis in [EDA](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb). 
+The findings that have an impact on methodological choices are summarised here. Please find the full exploratory analysis in [EDA](../notebooks/EDA.ipynb). 
 
 Nonzero frequencies span 6.5 orders of magnitude, from 2.7e-11 to 9.4e-05. The interquartile range (IQR) spans a factor of 222, from 1.9e-09 to 4.2e-07, so the spread is not driven by a few outliers.
 
@@ -182,7 +182,7 @@ same series: 35 pairs correlate above 0.99. Attribution to a single column is th
 
 `NaN` denotes a quantity that cannot be computed from the available history, and is distinct from a frequency of zero. XGBoost handles missing values natively and receives the feature matrix unaltered. Ridge requires complete input, so median imputation is fitted within each training fold, with imputation values estimated from training rows alone. The median is used rather than the mean because several features are right-skewed.
 
-Missingness is concentrated in the long-window features. `autocorr_lag20`, for example, requires sixty years of history and is undefined for 45.5% of rows. This constrains RQ3, since nearly half the sample cannot inform the cyclicality question. See [EDA §7](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb#7-features-missingness-and-redundancy).
+Missingness is concentrated in the long-window features. `autocorr_lag20`, for example, requires sixty years of history and is undefined for 45.5% of rows. This constrains RQ3, since nearly half the sample cannot inform the cyclicality question. See [EDA §7](../notebooks/EDA.ipynb#7-features-missingness-and-redundancy).
 
 ### 4.4 Target
 
@@ -411,7 +411,7 @@ baseline (+0.9%, §7.5), and so does removing the position group (MAE 0.2969, +0
 
 ### 7.3 Pooled versus within-keyword structure
 
-Correlations between features and the target are near zero when computed across all keywords at once: −0.04 for `sig_t`. Computed within each keyword and then averaged, they reach −0.27 for `sig_t`, with an absolute value above 0.2 in 119 of 183 keywords ([EDA §8](https://gitlab.uvt.nl/capstone/2026-fall/u276920/-/blob/main/notebooks/EDA.ipynb#8-features-vs-target)). The relationship is therefore present in most terms but disappears when they are pooled, because the baseline differences described in §3.5 dominate.
+Correlations between features and the target are near zero when computed across all keywords at once: −0.04 for `sig_t`. Computed within each keyword and then averaged, they reach −0.27 for `sig_t`, with an absolute value above 0.2 in 119 of 183 keywords ([EDA §8](../notebooks/EDA.ipynb#8-features-vs-target)). The relationship is therefore present in most terms but disappears when they are pooled, because the baseline differences described in §3.5 dominate.
 
 ### 7.4 Comparison model
 
