@@ -154,7 +154,7 @@ Generative AI was used throughout this project, mainly to implement the pipeline
 
 ## Acknowledgements
 
-I would like to thank Tilburg University for the opportunity and resources to carry out this project. I am especially grateful to my supervisor, Dr. Javad Pourmostafa, for his guidance and continuous support throughout the project, as well as my second reader, Dr. Federico Zamberlan, for his detailed feedback. I would also like to thank Dr. Willem van der Deijl-Kloeg for his valuable insights on the ethical aspects of the project. Finally, I am grateful to the three annotators who validated the keyword list: Ana Lomidze, a fashion design graduate; Jimin Lee, an independent fashion designer; and Tanya Naumova, a fashion merchandising graduate.
+I would like to thank Tilburg University for the opportunity and resources to carry out this project. I am especially grateful to my supervisor, Dr. Javad Pourmostafa, for his guidance and continuous support throughout the project, as well as my second reader, Dr. Federico Zamberlan, for his detailed feedback. I would also like to thank Dr. Willem van der Deijl-Kloeg for his valuable insights on the ethical aspects of the project. Finally, I would like to thank the three annotators who contributed their expertise to the validation of the keyword list: Jimin Lee, an independent fashion designer; Tanya Naumova, a fashion merchandising graduate; and Ana Lomidze, a fashion design graduate.
 
 ## License
 
